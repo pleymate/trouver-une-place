@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, useRef } from "react"
+import { useEffect, useState, useRef, useCallback } from "react"
 import { useTheme } from "next-themes"
 import Map, { Marker, Source, Layer } from "react-map-gl/mapbox"
 import type { MapRef } from "react-map-gl/mapbox"
@@ -123,6 +123,7 @@ interface ParkingFeatureProperties {
 export interface ParkingStatistics {
   total: number
   selected: number
+  visible: number
   free: number
   livraison: number
   deuxRoues: number
@@ -131,14 +132,39 @@ export interface ParkingStatistics {
   payantMixte: number
 }
 
+interface MapBounds {
+  north: number
+  south: number
+  east: number
+  west: number
+}
+
+// Check if a point is within bounds
+function isPointInBounds(
+  longitude: number,
+  latitude: number,
+  bounds: MapBounds | null
+): boolean {
+  if (!bounds) return true // If no bounds, consider all points visible
+  
+  return (
+    longitude >= bounds.west &&
+    longitude <= bounds.east &&
+    latitude >= bounds.south &&
+    latitude <= bounds.north
+  )
+}
+
 // Calculate parking statistics from features
 function calculateStatistics(
   allData: GeoJSON.FeatureCollection | null,
-  filteredData: GeoJSON.FeatureCollection | null
+  filteredData: GeoJSON.FeatureCollection | null,
+  bounds: MapBounds | null = null
 ): ParkingStatistics {
   const stats: ParkingStatistics = {
     total: 0,
     selected: 0,
+    visible: 0,
     free: 0,
     livraison: 0,
     deuxRoues: 0,
@@ -190,7 +216,19 @@ function calculateStatistics(
     filteredData.features.forEach((feature) => {
       if (!feature.properties) return
       const props = feature.properties as ParkingFeatureProperties
-      stats.selected += countSlots(props)
+      const slots = countSlots(props)
+      stats.selected += slots
+
+      // Calculate visible (selected features within viewport bounds)
+      if (feature.geometry && feature.geometry.type === "Point") {
+        const coords = feature.geometry.coordinates
+        if (coords && coords.length >= 2) {
+          const [lon, lat] = coords as [number, number]
+          if (isPointInBounds(lon, lat, bounds)) {
+            stats.visible += slots
+          }
+        }
+      }
     })
   }
 
@@ -210,6 +248,7 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
   const [parkingData, setParkingData] = useState<GeoJSON.FeatureCollection | null>(null)
   const [allParkingData, setAllParkingData] = useState<GeoJSON.FeatureCollection | null>(null)
   const [loadingParking, setLoadingParking] = useState(false)
+  const [mapBounds, setMapBounds] = useState<MapBounds | null>(null)
   const mapRef = useRef<MapRef>(null)
 
   // Determine the actual theme (handles system theme)
@@ -232,13 +271,27 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
     }
   }, [enabledFilters, allParkingData])
 
-  // Calculate and notify statistics when data changes
+  // Update bounds when map moves
+  const handleMapMoveEnd = useCallback(() => {
+    if (mapRef.current) {
+      const map = mapRef.current.getMap()
+      const bounds = map.getBounds()
+      setMapBounds({
+        north: bounds.getNorth(),
+        south: bounds.getSouth(),
+        east: bounds.getEast(),
+        west: bounds.getWest(),
+      })
+    }
+  }, [])
+
+  // Calculate and notify statistics when data or bounds changes
   useEffect(() => {
     if (onStatisticsChange) {
-      const stats = calculateStatistics(allParkingData, parkingData)
+      const stats = calculateStatistics(allParkingData, parkingData, mapBounds)
       onStatisticsChange(stats)
     }
-  }, [allParkingData, parkingData, onStatisticsChange])
+  }, [allParkingData, parkingData, mapBounds, onStatisticsChange])
 
   // Fetch parking data from GeoJSON file - load all at once
   useEffect(() => {
@@ -390,8 +443,12 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
         zoom: ADDRESS_ZOOM,
         duration: 1000,
       })
+      // Update bounds after fly animation completes
+      setTimeout(() => {
+        handleMapMoveEnd()
+      }, 1100)
     }
-  }, [center, recenterKey, mounted])
+  }, [center, recenterKey, mounted, handleMapMoveEnd])
 
   // Get Mapbox token from environment variable
   const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || ""
@@ -429,6 +486,11 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
         style={{ width: "100%", height: "100%" }}
         mapStyle={mapStyle}
         scrollZoom={true}
+        onMoveEnd={handleMapMoveEnd}
+        onLoad={() => {
+          // Initialize bounds on load
+          handleMapMoveEnd()
+        }}
       >
         {/* Parking heatmap layer */}
         {parkingData && parkingData.features && parkingData.features.length > 0 && (() => {

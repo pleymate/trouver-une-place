@@ -2,10 +2,10 @@
 
 import { useState } from "react"
 import dynamic from "next/dynamic"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { AddressSearch } from "@/components/address-search"
-import { FaCar, FaMotorcycle, FaTruck, FaBatteryFull, FaWheelchair, FaCreditCard } from "react-icons/fa"
+import { FaCar, FaMotorcycle, FaTruck, FaBatteryFull, FaWheelchair, FaCreditCard, FaHeart } from "react-icons/fa"
 import { HelpCircle } from "lucide-react"
 import type { ParkingStatistics } from "@/components/map-mapbox"
 
@@ -27,6 +27,7 @@ export function MapContainerComponent() {
   const [recenterKey, setRecenterKey] = useState(0)
   const [enabledFilters, setEnabledFilters] = useState<string[]>(["car", "LIVRAISON"])
   const [statistics, setStatistics] = useState<ParkingStatistics | null>(null)
+  const [showMoreStats, setShowMoreStats] = useState(false)
 
   const handleAddressSelect = (coordinates: { longitude: number; latitude: number } | null) => {
     setCenter(coordinates)
@@ -49,16 +50,10 @@ export function MapContainerComponent() {
   return (
     <div className="mx-auto max-w-7xl px-6 h-[calc(100vh-5rem)] flex relative">
       {/* Left Sidebar */}
-      <aside className="w-80 bg-card border-r border-border overflow-y-auto">
-        <Card className="border-0 shadow-none h-full rounded-none">
-          <CardHeader>
-            <CardTitle>Stationnement Paris</CardTitle>
-            <CardDescription>
-              Trouvez des places de stationnement disponibles à Paris
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
+      <aside className="w-80 bg-card border-r border-border overflow-y-auto flex flex-col">
+        <Card className="border-0 shadow-none h-full rounded-none flex flex-col">
+          <CardContent className="flex flex-col flex-1">
+            <div className="space-y-4 flex-1">
               <AddressSearch onAddressSelect={handleAddressSelect} />
               
               {/* Filter Section */}
@@ -139,40 +134,82 @@ export function MapContainerComponent() {
                   <h3 className="text-sm font-medium text-foreground">Statistiques</h3>
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between items-center">
-                      <span className="text-muted-foreground">Sélectionnés</span>
+                      <span className="text-muted-foreground">Sélectionnées</span>
                       <span className="font-medium text-foreground">{statistics.selected.toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between items-center">
-                      <span className="text-muted-foreground">Total</span>
-                      <span className="font-medium text-foreground">{statistics.total.toLocaleString()}</span>
+                      <span className="text-muted-foreground">Visibles</span>
+                      <span className="font-medium text-foreground">{statistics.visible.toLocaleString()}</span>
                     </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-muted-foreground">Gratuits</span>
-                      <span className="font-medium text-foreground">{statistics.free.toLocaleString()}</span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-muted-foreground">Livraison</span>
-                      <span className="font-medium text-foreground">{statistics.livraison.toLocaleString()}</span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-muted-foreground">Deux-roues</span>
-                      <span className="font-medium text-foreground">{statistics.deuxRoues.toLocaleString()}</span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-muted-foreground">Électrique</span>
-                      <span className="font-medium text-foreground">{statistics.electrique.toLocaleString()}</span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-muted-foreground">Handicap</span>
-                      <span className="font-medium text-foreground">{statistics.handicap.toLocaleString()}</span>
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-muted-foreground">Payant mixte</span>
-                      <span className="font-medium text-foreground">{statistics.payantMixte.toLocaleString()}</span>
-                    </div>
+                    {showMoreStats && (
+                      <>
+                        <div className="flex justify-between items-center">
+                          <span className="text-muted-foreground">Total</span>
+                          <span className="font-medium text-foreground">{statistics.total.toLocaleString()}</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-muted-foreground">Gratuites</span>
+                          <span className="font-medium text-foreground">{statistics.free.toLocaleString()}</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-muted-foreground">Livraison</span>
+                          <span className="font-medium text-foreground">{statistics.livraison.toLocaleString()}</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-muted-foreground">Deux-roues</span>
+                          <span className="font-medium text-foreground">{statistics.deuxRoues.toLocaleString()}</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-muted-foreground">Électriques</span>
+                          <span className="font-medium text-foreground">{statistics.electrique.toLocaleString()}</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-muted-foreground">Handicapées</span>
+                          <span className="font-medium text-foreground">{statistics.handicap.toLocaleString()}</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-muted-foreground">Payantes mixtes</span>
+                          <span className="font-medium text-foreground">{statistics.payantMixte.toLocaleString()}</span>
+                        </div>
+                      </>
+                    )}
+                    <Button
+                      variant="ghost"
+                      onClick={() => setShowMoreStats(!showMoreStats)}
+                      className="w-full mt-2 text-xs"
+                    >
+                      {showMoreStats ? "Moins" : "Plus"}
+                    </Button>
                   </div>
                 </div>
               )}
+            </div>
+
+            {/* Footer Content */}
+            <div className="pt-6 mt-auto border-t border-border">
+              <div className="flex flex-col items-center gap-4 text-center text-sm text-muted-foreground">
+                <div className="flex flex-col items-center gap-2">
+                  <p className="flex items-center gap-2">
+                    Fait avec <FaHeart className="h-3 w-3 text-red-500" /> à Paris, France
+                    <span className="inline-flex items-center h-3 w-4 rounded-sm overflow-hidden border border-border/50">
+                      <span className="w-1/3 h-full bg-[#002654]"></span>
+                      <span className="w-1/3 h-full bg-white"></span>
+                      <span className="w-1/3 h-full bg-[#ED2939]"></span>
+                    </span>
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-4 text-xs">
+                  <p>© {new Date().getFullYear()} Trouver une place</p>
+                  <a
+                    href="https://opendata.paris.fr"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-foreground transition-colors"
+                  >
+                    Alimenté par les données ouvertes de Paris
+                  </a>
+                </div>
+              </div>
             </div>
           </CardContent>
         </Card>
