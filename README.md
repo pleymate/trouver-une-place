@@ -9,6 +9,7 @@ A free web application to help users find parking spots in Paris using the Paris
 - **Tailwind CSS** - Utility-first CSS framework
 - **shadcn/ui** - Beautiful, accessible component library
 - **react-icons** - Icon library
+- **Mapbox GL** - Interactive maps with theme-aware styling
 
 ## Getting Started
 
@@ -17,6 +18,19 @@ First, install dependencies:
 ```bash
 npm install
 ```
+
+### Mapbox Setup
+
+This project uses Mapbox for the interactive map. You'll need to set up a Mapbox access token:
+
+1. Sign up for a free account at [Mapbox](https://www.mapbox.com/)
+2. Get your access token from the [Mapbox account page](https://account.mapbox.com/access-tokens/)
+3. Create a `.env.local` file in the root directory:
+   ```
+   NEXT_PUBLIC_MAPBOX_TOKEN=your_mapbox_token_here
+   ```
+
+The map will automatically use the dark or light style based on your website's theme.
 
 Then, run the development server:
 
