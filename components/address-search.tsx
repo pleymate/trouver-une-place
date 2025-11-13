@@ -43,9 +43,8 @@ export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
       return
     }
 
+    // Don't fetch if query is empty or token is missing
     if (!query.trim() || !mapboxToken) {
-      setSuggestions([])
-      setIsOpen(false)
       return
     }
 
@@ -165,11 +164,17 @@ export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
         <Input
           ref={inputRef}
           type="text"
-          placeholder="Search for an address..."
+          placeholder="Rechercher une adresse..."
           value={query}
           onChange={(e) => {
-            setQuery(e.target.value)
+            const newValue = e.target.value
+            setQuery(newValue)
             setSelectedIndex(-1)
+            // Clear suggestions if query is empty
+            if (!newValue.trim() || !mapboxToken) {
+              setSuggestions([])
+              setIsOpen(false)
+            }
             // Clear selected address when user starts typing
             if (selectedAddress) {
               setSelectedAddress(null)
@@ -211,7 +216,7 @@ export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
       {selectedAddress && (
         <div className="mt-3 space-y-2">
           <div className="px-1">
-            <p className="text-xs text-muted-foreground mb-1">Selected address</p>
+            <p className="text-xs text-muted-foreground mb-1">Adresse sélectionnée</p>
             <p className="text-sm font-medium text-foreground break-words">{selectedAddress}</p>
           </div>
           <div className="flex items-center gap-2 px-1">
@@ -222,7 +227,7 @@ export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
               onClick={handleRecenter}
               className="h-7 text-xs flex-1"
             >
-              Recenter
+              Recentrer
             </Button>
             <Button
               type="button"
@@ -231,7 +236,7 @@ export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
               onClick={handleClear}
               className="h-7 text-xs flex-1"
             >
-              Clear
+              Effacer
             </Button>
           </div>
         </div>

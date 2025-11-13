@@ -1,33 +1,51 @@
-import { NextRequest, NextResponse } from "next/server"
+import { NextResponse } from "next/server"
+import { readFile } from "fs/promises"
+import { join } from "path"
+import type { GeoJSON } from "geojson"
 
-const PARIS_PARKING_API = "https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/stationnement-voie-publique-emplacements/records"
+const PARKING_DATA_PATH = join(process.cwd(), "data", "stationnement-voie-publique-emplacements.geojson")
 
-export async function GET(request: NextRequest) {
-  try {
-    const searchParams = request.nextUrl.searchParams
-    const limit = parseInt(searchParams.get("limit") || "100", 10)
-    const offset = parseInt(searchParams.get("offset") || "0", 10)
-    
-    // API has a maximum limit of 100 records per request
-    const actualLimit = Math.min(limit, 100)
+// Cache the parsed GeoJSON data in memory
+let cachedData: GeoJSON.FeatureCollection | null = null
+let cacheLoadPromise: Promise<GeoJSON.FeatureCollection> | null = null
 
-    const response = await fetch(`${PARIS_PARKING_API}?limit=${actualLimit}&offset=${offset}`, {
-      headers: {
-        Accept: "application/json",
-      },
-    })
+async function loadParkingData(): Promise<GeoJSON.FeatureCollection> {
+  // If already cached, return it
+  if (cachedData !== null) {
+    return cachedData
+  }
 
-    if (!response.ok) {
-      const errorText = await response.text()
-      return NextResponse.json(
-        { error: `API returned status ${response.status}: ${errorText}` },
-        { status: response.status }
-      )
+  // If already loading, wait for that promise
+  if (cacheLoadPromise !== null) {
+    return cacheLoadPromise
+  }
+
+  // Start loading
+  cacheLoadPromise = (async () => {
+    try {
+      const fileContent = await readFile(PARKING_DATA_PATH, "utf-8")
+      const data = JSON.parse(fileContent) as GeoJSON.FeatureCollection
+      cachedData = data.type === "FeatureCollection" ? data : { type: "FeatureCollection", features: [] }
+      return cachedData
+    } catch (error) {
+      console.error("Error loading parking data file:", error)
+      cachedData = { type: "FeatureCollection", features: [] }
+      return cachedData
+    } finally {
+      cacheLoadPromise = null
     }
+  })()
 
-    const data = await response.json()
+  return cacheLoadPromise
+}
 
-    return NextResponse.json(data, {
+export async function GET() {
+  try {
+    // Load GeoJSON data
+    const geoJsonData = await loadParkingData()
+
+    // Return the complete FeatureCollection
+    return NextResponse.json(geoJsonData, {
       headers: {
         "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
       },

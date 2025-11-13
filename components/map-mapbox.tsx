@@ -21,181 +21,249 @@ const MAPBOX_STYLES = {
   dark: "mapbox://styles/mapbox/dark-v11",
 }
 
-// Parking data types
-interface ParkingRecord {
-  geo_point_2d: {
-    lon: number
-    lat: number
+// Filter parking data based on enabled filters
+function filterParkingData(
+  data: GeoJSON.FeatureCollection,
+  filters: string[]
+): GeoJSON.FeatureCollection {
+  if (!data || !data.features) {
+    console.log("[DEBUG] filterParkingData: No data or features")
+    return { type: "FeatureCollection", features: [] }
   }
-  placal: number
-  plarel: number
+
+  const hasCarFilter = filters.includes("car")
+  const hasTwoRouesFilter = filters.includes("2 roues")
+  const hasLivraisonFilter = filters.includes("LIVRAISON")
+  const hasElectriqueFilter = filters.includes("ELECTRIQUE")
+  const hasHandicapFilter = filters.includes("HANDICAP")
+  const hasPayantMixteFilter = filters.includes("PAYANT MIXTE")
+
+  console.log("[DEBUG] filterParkingData: Active filters", {
+    hasCarFilter,
+    hasTwoRouesFilter,
+    hasLivraisonFilter,
+    hasElectriqueFilter,
+    hasHandicapFilter,
+    hasPayantMixteFilter,
+    inputFeatureCount: data.features.length,
+  })
+
+  // If no filters are enabled, show nothing
+  if (!hasCarFilter && !hasTwoRouesFilter && !hasLivraisonFilter && !hasElectriqueFilter && !hasHandicapFilter && !hasPayantMixteFilter) {
+    console.log("[DEBUG] filterParkingData: No filters enabled")
+    return { type: "FeatureCollection", features: [] }
+  }
+
+  const filteredFeatures = data.features.filter((feature) => {
+    if (!feature.properties) {
+      console.log("[DEBUG] filterParkingData: Feature without properties", feature)
+      return false
+    }
+
+    const regpri = (feature.properties.regpri as string) || ""
+    
+    // Always exclude LOCATION, AUTOCAR
+    if (regpri.includes("LOCATION") || regpri.includes("AUTOCAR")) {
+      return false
+    }
+
+    // Check if this feature matches any enabled filter
+    const isTwoRoues = regpri.includes("2 ROUES")
+    const isLivraison = regpri.includes("LIVRAISON")
+    const isElectrique = regpri.includes("ELECTRIQUE")
+    const isHandicap = regpri.includes("GIG/GIC")
+    const isPayantMixte = regpri.includes("PAYANT MIXTE")
+
+    // Match logic: feature matches if it matches any enabled filter
+    let matches = false
+
+    // Car filter: matches regular parking (not specialized types)
+    if (hasCarFilter && !isTwoRoues && !isLivraison && !isElectrique && !isHandicap && !isPayantMixte) {
+      matches = true
+    }
+    if (hasTwoRouesFilter && isTwoRoues) {
+      matches = true
+    }
+    if (hasLivraisonFilter && isLivraison) {
+      matches = true
+    }
+    if (hasElectriqueFilter && isElectrique) {
+      matches = true
+    }
+    if (hasHandicapFilter && isHandicap) {
+      matches = true
+    }
+    if (hasPayantMixteFilter && isPayantMixte) {
+      matches = true
+    }
+
+    return matches
+  })
+
+  console.log("[DEBUG] filterParkingData: Filtered", {
+    inputCount: data.features.length,
+    outputCount: filteredFeatures.length,
+    sampleRegpri: filteredFeatures[0]?.properties?.regpri,
+  })
+
+  return {
+    type: "FeatureCollection",
+    features: filteredFeatures,
+  }
+}
+
+// GeoJSON feature properties type
+interface ParkingFeatureProperties {
+  placal?: number
+  plarel?: number
+  regpri?: string
   [key: string]: unknown
 }
 
 interface MapMapboxProps {
   center?: { longitude: number; latitude: number } | null
   recenterKey?: number
+  enabledFilters?: string[]
 }
 
-export function MapMapbox({ center, recenterKey }: MapMapboxProps) {
+export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRAISON"] }: MapMapboxProps) {
   const { theme, resolvedTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
   const [parkingData, setParkingData] = useState<GeoJSON.FeatureCollection | null>(null)
+  const [allParkingData, setAllParkingData] = useState<GeoJSON.FeatureCollection | null>(null)
   const [loadingParking, setLoadingParking] = useState(false)
-  const [loadingProgress, setLoadingProgress] = useState({ loaded: 0, total: 0 })
   const mapRef = useRef<MapRef>(null)
 
   // Determine the actual theme (handles system theme)
   const currentTheme = resolvedTheme || theme || "dark"
   const mapStyle = currentTheme === "dark" ? MAPBOX_STYLES.dark : MAPBOX_STYLES.light
 
-  // Fetch parking data from Paris Open Data API with progressive loading
+  // Apply filters when enabledFilters or allParkingData changes
   useEffect(() => {
+    if (allParkingData) {
+      console.log("[DEBUG] Filtering data:", {
+        totalFeatures: allParkingData.features?.length || 0,
+        enabledFilters,
+      })
+      const filteredData = filterParkingData(allParkingData, enabledFilters)
+      console.log("[DEBUG] Filtered result:", {
+        filteredFeatures: filteredData.features?.length || 0,
+        sampleFeature: filteredData.features?.[0],
+      })
+      setParkingData(filteredData)
+    }
+  }, [enabledFilters, allParkingData])
+
+  // Fetch parking data from GeoJSON file - load all at once
+  useEffect(() => {
+    const CACHE_KEY = "parking-data-cache"
+    const CACHE_VERSION = "2.2" // Increment to invalidate cache (simplified loading)
+
     const fetchParkingData = async () => {
       try {
-        setLoadingParking(true)
-        setLoadingProgress({ loaded: 0, total: 0 })
-        const allFeatures: GeoJSON.Feature[] = []
-
-        // First, get total count
-        const firstResponse = await fetch(`/api/parking?limit=100&offset=0`)
-        if (!firstResponse.ok) {
-          throw new Error(`Failed to fetch parking data: ${firstResponse.status}`)
-        }
-
-        const firstData = await firstResponse.json()
-        const totalCount = firstData.total_count || 0
-        const maxAccessibleRecords = 10000 // API limit: offset + limit <= 10000
-        const accessibleTotalCount = Math.min(totalCount, maxAccessibleRecords)
-        setLoadingProgress({ loaded: 0, total: accessibleTotalCount })
-
-        // Process first page
-        const processRecords = (records: ParkingRecord[]) => {
-          return records
-            .filter((record) => {
-              return (
-                record.geo_point_2d &&
-                record.geo_point_2d.lon &&
-                record.geo_point_2d.lat &&
-                (record.placal || record.plarel)
-              )
-            })
-            .map((record) => {
-              const weight = record.placal || record.plarel || 1
-              return {
-                type: "Feature" as const,
-                geometry: {
-                  type: "Point" as const,
-                  coordinates: [record.geo_point_2d.lon, record.geo_point_2d.lat],
-                },
-                properties: {
-                  weight: Math.max(weight, 1),
-                },
-              }
-            })
-        }
-
-        // Add first page data
-        const firstFeatures = processRecords(firstData.results)
-        allFeatures.push(...firstFeatures)
-        setParkingData({
-          type: "FeatureCollection",
-          features: [...allFeatures],
-        })
-        setLoadingProgress({ loaded: firstData.results.length, total: accessibleTotalCount })
-
-        // Fetch remaining pages in batches
-        // API constraint: offset + limit <= 10000
-        // So maximum accessible records = 10,000
-        const perPageLimit = 100
-        const batchSize = 5 // Fetch 5 pages at a time
-        let totalLoaded = firstData.results.length
-        let consecutiveErrors = 0
-        let currentPage = 1
-        const maxConsecutiveErrors = 3 // Stop after 3 consecutive errors
-        const maxPages = Math.ceil(accessibleTotalCount / perPageLimit)
-
-        // Fetch pages until we hit errors, run out of data, or reach API limit
-        while (consecutiveErrors < maxConsecutiveErrors && currentPage < maxPages) {
-          const batchPromises: Promise<boolean>[] = [] // Return true if successful, false if error
-
-          for (let i = 0; i < batchSize && currentPage < maxPages; i++) {
-            const offset = currentPage * perPageLimit
-
-            // Check API constraint: offset + limit <= 10000
-            if (offset + perPageLimit > 10000) {
-              // Can't fetch beyond API limit
-              break
+        // Check for cached data first
+        const cachedDataStr = localStorage.getItem(CACHE_KEY)
+        if (cachedDataStr) {
+          try {
+            const cached = JSON.parse(cachedDataStr)
+            // Check cache version
+            if (cached.version === CACHE_VERSION && cached.data) {
+              setAllParkingData(cached.data)
+              // Apply initial filter
+              const filteredCached = filterParkingData(cached.data, enabledFilters)
+              setParkingData(filteredCached)
+              setLoadingParking(false)
+              return // Use cached data, skip fetching
             }
-
-            const pagePromise = fetch(`/api/parking?limit=${perPageLimit}&offset=${offset}`)
-              .then(async (response) => {
-                if (response.ok) {
-                  const pageData = await response.json()
-                  
-                  // If we get an empty result, we've reached the end
-                  if (!pageData.results || pageData.results.length === 0) {
-                    return false
-                  }
-
-                  const pageFeatures = processRecords(pageData.results)
-                  allFeatures.push(...pageFeatures)
-                  totalLoaded += pageData.results.length
-
-                  // Update map every batch
-                  setParkingData({
-                    type: "FeatureCollection",
-                    features: [...allFeatures],
-                  })
-                  // Update progress based on actual loaded vs accessible total
-                  setLoadingProgress({
-                    loaded: totalLoaded,
-                    total: accessibleTotalCount,
-                  })
-                  return true
-                } else {
-                  // 400 or other error means we've hit the end
-                  return false
-                }
-              })
-              .catch(() => {
-                return false
-              })
-
-            batchPromises.push(pagePromise)
-            currentPage++
+          } catch {
+            // Invalid cache, continue to fetch
+            console.warn("Invalid cache data, fetching fresh data")
           }
-
-          const results = await Promise.all(batchPromises)
-          const successCount = results.filter((r) => r === true).length
-
-          if (successCount === 0) {
-            // All requests in this batch failed
-            consecutiveErrors++
-          } else {
-            // Reset error counter if we got at least one success
-            consecutiveErrors = 0
-          }
-
-          // If we got no results, we're done
-          if (successCount === 0) {
-            break
-          }
-
-          // Small delay between batches to avoid overwhelming the API
-          await new Promise((resolve) => setTimeout(resolve, 100))
         }
 
-        // Final update - use actual loaded count
-        setParkingData({
+        setLoadingParking(true)
+
+        // Fetch all data at once
+        const response = await fetch(`/api/parking`)
+        if (!response.ok) {
+          throw new Error(`Failed to fetch parking data: ${response.status}`)
+        }
+
+        const geoJsonData = await response.json() as GeoJSON.FeatureCollection
+        const allFeatures = geoJsonData.features || []
+
+        // Process GeoJSON features - ensure they have required properties for heatmap
+        const processedFeatures = allFeatures
+          .filter((feature: GeoJSON.Feature) => {
+            // Filter out features without geometry or coordinates
+            if (!feature.geometry || feature.geometry.type !== "Point") {
+              return false
+            }
+            const coords = feature.geometry.coordinates
+            if (!coords || coords.length < 2) {
+              return false
+            }
+            // Validate coordinates are numbers
+            const lon = coords[0]
+            const lat = coords[1]
+            if (typeof lon !== "number" || typeof lat !== "number") {
+              return false
+            }
+            if (isNaN(lon) || isNaN(lat)) {
+              return false
+            }
+            // Ensure feature has properties
+            if (!feature.properties) {
+              return false
+            }
+            return true
+          })
+          .map((feature: GeoJSON.Feature) => {
+            const props = feature.properties as ParkingFeatureProperties
+            // Calculate weight from placal or plarel (parking count)
+            const weight = Math.max(props?.placal || props?.plarel || 1, 1)
+            const regpri = props?.regpri || ""
+            
+            // Ensure properties have weight and regpri for filtering/display
+            return {
+              ...feature,
+              properties: {
+                ...props,
+                weight: weight,
+                regpri: regpri,
+              },
+            }
+          })
+
+        // Create final FeatureCollection
+        const finalData: GeoJSON.FeatureCollection = {
           type: "FeatureCollection",
-          features: allFeatures,
+          features: processedFeatures,
+        }
+
+        console.log("[DEBUG] Data loaded:", {
+          totalFeatures: finalData.features.length,
         })
-        // Update progress to show we've loaded all accessible data
-        setLoadingProgress({ 
-          loaded: totalLoaded, 
-          total: accessibleTotalCount 
-        })
+
+        // Set all data at once (no intermediate updates to prevent flickering)
+        setAllParkingData(finalData)
+        // Apply filter to final data
+        const filteredFinal = filterParkingData(finalData, enabledFilters)
+        setParkingData(filteredFinal)
+
+        // Cache the processed data
+        try {
+          localStorage.setItem(
+            CACHE_KEY,
+            JSON.stringify({
+              version: CACHE_VERSION,
+              data: finalData,
+              timestamp: Date.now(),
+            })
+          )
+        } catch (e) {
+          console.warn("Failed to cache parking data:", e)
+        }
       } catch (error) {
         console.error("Error fetching parking data:", error)
         setParkingData({
@@ -210,6 +278,7 @@ export function MapMapbox({ center, recenterKey }: MapMapboxProps) {
     if (mounted) {
       fetchParkingData()
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mounted])
 
   useEffect(() => {
@@ -244,7 +313,7 @@ export function MapMapbox({ center, recenterKey }: MapMapboxProps) {
   if (!mounted) {
     return (
       <div className="flex-1 bg-muted flex items-center justify-center">
-        <div className="text-muted-foreground">Loading map...</div>
+        <div className="text-muted-foreground">Chargement de la carte...</div>
       </div>
     )
   }
@@ -253,9 +322,9 @@ export function MapMapbox({ center, recenterKey }: MapMapboxProps) {
     return (
       <div className="flex-1 bg-muted flex items-center justify-center">
         <div className="text-center p-4">
-          <p className="text-muted-foreground mb-2">Mapbox token required</p>
+          <p className="text-muted-foreground mb-2">Token Mapbox requis</p>
           <p className="text-sm text-muted-foreground">
-            Please add NEXT_PUBLIC_MAPBOX_TOKEN to your environment variables
+            Veuillez ajouter NEXT_PUBLIC_MAPBOX_TOKEN à vos variables d&apos;environnement
           </p>
         </div>
       </div>
@@ -276,8 +345,20 @@ export function MapMapbox({ center, recenterKey }: MapMapboxProps) {
         scrollZoom={true}
       >
         {/* Parking heatmap layer */}
-        {parkingData && (
-          <Source id="parking-heatmap" type="geojson" data={parkingData}>
+        {parkingData && parkingData.features && parkingData.features.length > 0 && (() => {
+          console.log("[DEBUG] Rendering heatmap:", {
+            featureCount: parkingData.features.length,
+            hasData: !!parkingData,
+            sampleFeature: parkingData.features[0],
+            dataType: parkingData.type,
+          })
+          return (
+          <Source 
+            id="parking-heatmap" 
+            type="geojson" 
+            data={parkingData}
+            key={`heatmap-${parkingData.features.length}`}
+          >
             <Layer
               id="parking-heatmap-layer"
               type="heatmap"
@@ -361,7 +442,8 @@ export function MapMapbox({ center, recenterKey }: MapMapboxProps) {
               }}
             />
           </Source>
-        )}
+          )
+        })()}
 
         {center && (
           <Marker
@@ -379,14 +461,7 @@ export function MapMapbox({ center, recenterKey }: MapMapboxProps) {
         <div className="absolute top-4 right-4 bg-card/90 backdrop-blur-sm px-4 py-3 rounded-md shadow-lg border border-border">
           <div className="flex items-center gap-2">
             <div className="animate-spin h-4 w-4 border-2 border-primary border-t-transparent rounded-full" />
-            <div className="text-sm">
-              <div className="font-medium text-foreground">Loading parking data...</div>
-              {loadingProgress.total > 0 && (
-                <div className="text-xs text-muted-foreground mt-1">
-                  {Math.round((loadingProgress.loaded / loadingProgress.total) * 100)}% loaded
-                </div>
-              )}
-            </div>
+            <div className="text-sm font-medium text-foreground">Chargement des données de stationnement...</div>
           </div>
         </div>
       )}

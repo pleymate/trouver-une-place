@@ -9,10 +9,10 @@ export function Footer() {
         <div className="flex flex-col items-center gap-4 text-center text-sm text-muted-foreground">
           <div className="flex flex-col items-center gap-2">
             <p className="font-medium text-foreground">
-              Free to use
+              Gratuit à utiliser
             </p>
             <p className="flex items-center gap-2">
-              Made with <FaHeart className="h-3 w-3 text-red-500" /> in Paris, France
+              Fait avec <FaHeart className="h-3 w-3 text-red-500" /> à Paris, France
               <span className="inline-flex items-center h-3 w-4 rounded-sm overflow-hidden border border-border/50">
                 <span className="w-1/3 h-full bg-[#002654]"></span>
                 <span className="w-1/3 h-full bg-white"></span>
@@ -29,7 +29,7 @@ export function Footer() {
               rel="noopener noreferrer"
               className="hover:text-foreground transition-colors"
             >
-              Powered by Paris Open Data
+              Alimenté par les données ouvertes de Paris
             </a>
           </div>
         </div>
