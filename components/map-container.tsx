@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { AddressSearch } from "@/components/address-search"
 import { FaCar, FaMotorcycle, FaTruck, FaBatteryFull, FaWheelchair, FaCreditCard } from "react-icons/fa"
 import { HelpCircle } from "lucide-react"
+import type { ParkingStatistics } from "@/components/map-mapbox"
 
 // Dynamically import the map component with SSR disabled
 const DynamicMap = dynamic(
@@ -25,6 +26,7 @@ export function MapContainerComponent() {
   const [center, setCenter] = useState<{ longitude: number; latitude: number } | null>(null)
   const [recenterKey, setRecenterKey] = useState(0)
   const [enabledFilters, setEnabledFilters] = useState<string[]>(["car", "LIVRAISON"])
+  const [statistics, setStatistics] = useState<ParkingStatistics | null>(null)
 
   const handleAddressSelect = (coordinates: { longitude: number; latitude: number } | null) => {
     setCenter(coordinates)
@@ -130,13 +132,59 @@ export function MapContainerComponent() {
                   </div>
                 </div>
               </div>
+
+              {/* Statistics Section */}
+              {statistics && (
+                <div className="space-y-2 pt-4 border-t border-border">
+                  <h3 className="text-sm font-medium text-foreground">Statistiques</h3>
+                  <div className="space-y-2 text-sm">
+                    <div className="flex justify-between items-center">
+                      <span className="text-muted-foreground">Sélectionnés</span>
+                      <span className="font-medium text-foreground">{statistics.selected.toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-muted-foreground">Total</span>
+                      <span className="font-medium text-foreground">{statistics.total.toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-muted-foreground">Gratuits</span>
+                      <span className="font-medium text-foreground">{statistics.free.toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-muted-foreground">Livraison</span>
+                      <span className="font-medium text-foreground">{statistics.livraison.toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-muted-foreground">Deux-roues</span>
+                      <span className="font-medium text-foreground">{statistics.deuxRoues.toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-muted-foreground">Électrique</span>
+                      <span className="font-medium text-foreground">{statistics.electrique.toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-muted-foreground">Handicap</span>
+                      <span className="font-medium text-foreground">{statistics.handicap.toLocaleString()}</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-muted-foreground">Payant mixte</span>
+                      <span className="font-medium text-foreground">{statistics.payantMixte.toLocaleString()}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>
       </aside>
 
       {/* Map */}
-      <DynamicMap center={center} recenterKey={recenterKey} enabledFilters={enabledFilters} />
+      <DynamicMap 
+        center={center} 
+        recenterKey={recenterKey} 
+        enabledFilters={enabledFilters}
+        onStatisticsChange={setStatistics}
+      />
     </div>
   )
 }

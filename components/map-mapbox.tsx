@@ -120,13 +120,91 @@ interface ParkingFeatureProperties {
   [key: string]: unknown
 }
 
+export interface ParkingStatistics {
+  total: number
+  selected: number
+  free: number
+  livraison: number
+  deuxRoues: number
+  electrique: number
+  handicap: number
+  payantMixte: number
+}
+
+// Calculate parking statistics from features
+function calculateStatistics(
+  allData: GeoJSON.FeatureCollection | null,
+  filteredData: GeoJSON.FeatureCollection | null
+): ParkingStatistics {
+  const stats: ParkingStatistics = {
+    total: 0,
+    selected: 0,
+    free: 0,
+    livraison: 0,
+    deuxRoues: 0,
+    electrique: 0,
+    handicap: 0,
+    payantMixte: 0,
+  }
+
+  // Helper function to count slots in a feature
+  const countSlots = (props: ParkingFeatureProperties): number => {
+    return Math.max(props?.placal || props?.plarel || 1, 1)
+  }
+
+  // Calculate total from all data (excluding LOCATION and AUTOCAR)
+  if (allData?.features) {
+    allData.features.forEach((feature) => {
+      if (!feature.properties) return
+      const props = feature.properties as ParkingFeatureProperties
+      const regpri = (props.regpri as string) || ""
+      
+      // Exclude LOCATION and AUTOCAR from total
+      if (regpri.includes("LOCATION") || regpri.includes("AUTOCAR")) {
+        return
+      }
+
+      const slots = countSlots(props)
+      stats.total += slots
+
+      // Categorize
+      if (regpri.includes("LIVRAISON")) {
+        stats.livraison += slots
+      } else if (regpri.includes("2 ROUES")) {
+        stats.deuxRoues += slots
+      } else if (regpri.includes("ELECTRIQUE")) {
+        stats.electrique += slots
+      } else if (regpri.includes("GIG/GIC")) {
+        stats.handicap += slots
+      } else if (regpri.includes("PAYANT MIXTE")) {
+        stats.payantMixte += slots
+      } else {
+        // Regular parking (free)
+        stats.free += slots
+      }
+    })
+  }
+
+  // Calculate selected from filtered data
+  if (filteredData?.features) {
+    filteredData.features.forEach((feature) => {
+      if (!feature.properties) return
+      const props = feature.properties as ParkingFeatureProperties
+      stats.selected += countSlots(props)
+    })
+  }
+
+  return stats
+}
+
 interface MapMapboxProps {
   center?: { longitude: number; latitude: number } | null
   recenterKey?: number
   enabledFilters?: string[]
+  onStatisticsChange?: (stats: ParkingStatistics) => void
 }
 
-export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRAISON"] }: MapMapboxProps) {
+export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRAISON"], onStatisticsChange }: MapMapboxProps) {
   const { theme, resolvedTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
   const [parkingData, setParkingData] = useState<GeoJSON.FeatureCollection | null>(null)
@@ -153,6 +231,14 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
       setParkingData(filteredData)
     }
   }, [enabledFilters, allParkingData])
+
+  // Calculate and notify statistics when data changes
+  useEffect(() => {
+    if (onStatisticsChange) {
+      const stats = calculateStatistics(allParkingData, parkingData)
+      onStatisticsChange(stats)
+    }
+  }, [allParkingData, parkingData, onStatisticsChange])
 
   // Fetch parking data from GeoJSON file - load all at once
   useEffect(() => {

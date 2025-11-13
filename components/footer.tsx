@@ -8,9 +8,6 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-6 py-8">
         <div className="flex flex-col items-center gap-4 text-center text-sm text-muted-foreground">
           <div className="flex flex-col items-center gap-2">
-            <p className="font-medium text-foreground">
-              Gratuit à utiliser
-            </p>
             <p className="flex items-center gap-2">
               Fait avec <FaHeart className="h-3 w-3 text-red-500" /> à Paris, France
               <span className="inline-flex items-center h-3 w-4 rounded-sm overflow-hidden border border-border/50">
