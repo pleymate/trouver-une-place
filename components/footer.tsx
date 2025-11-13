@@ -12,7 +12,12 @@ export function Footer() {
               Free to use
             </p>
             <p className="flex items-center gap-2">
-              Made with <FaHeart className="h-3 w-3 text-red-500" /> in Paris
+              Made with <FaHeart className="h-3 w-3 text-red-500" /> in Paris, France
+              <span className="inline-flex items-center h-3 w-4 rounded-sm overflow-hidden border border-border/50">
+                <span className="w-1/3 h-full bg-[#002654]"></span>
+                <span className="w-1/3 h-full bg-white"></span>
+                <span className="w-1/3 h-full bg-[#ED2939]"></span>
+              </span>
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-4 text-xs">

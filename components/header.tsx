@@ -3,17 +3,18 @@
 import { useTheme } from "next-themes"
 import { Button } from "@/components/ui/button"
 import { FiSun, FiMoon } from "react-icons/fi"
-import { useState, useLayoutEffect } from "react"
+import { useState, useEffect, startTransition } from "react"
 
 export function Header() {
   const { theme, setTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
 
   // Avoid hydration mismatch with next-themes
-  // This pattern is required for next-themes to prevent hydration mismatches
-  // eslint-disable-next-line react-compiler/react-compiler
-  useLayoutEffect(() => {
-    setMounted(true)
+  // Using startTransition to mark this as a non-urgent update
+  useEffect(() => {
+    startTransition(() => {
+      setMounted(true)
+    })
   }, [])
 
   if (!mounted) {
