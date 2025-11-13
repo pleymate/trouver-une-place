@@ -58,7 +58,7 @@ export function MapMapbox({ center, recenterKey }: MapMapboxProps) {
         duration: 1000,
       })
     }
-  }, [center?.longitude, center?.latitude, recenterKey, mounted])
+  }, [center, recenterKey, mounted])
 
   // Get Mapbox token from environment variable
   const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || ""
