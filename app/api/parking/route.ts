@@ -79,19 +79,19 @@ function simplifyParkingData(data: GeoJSON.FeatureCollection): GeoJSON.FeatureCo
       return true
     })
     .map((feature) => {
-      const props = feature.properties as Record<string, unknown>
+      const props = (feature.properties || {}) as Record<string, unknown>
       // TypeScript type narrowing: we know it's a Point from the filter above
       if (feature.geometry.type !== "Point") {
         throw new Error("Expected Point geometry")
       }
       const coords = feature.geometry.coordinates as [number, number]
       
-      // Extract only essential properties
-      const placal = typeof props?.placal === "number" ? props.placal : undefined
-      const plarel = typeof props?.plarel === "number" ? props.plarel : undefined
-      const regpri = typeof props?.regpri === "string" ? props.regpri : ""
+      // Extract only essential properties (handle missing or null properties)
+      const placal = typeof props.placal === "number" ? props.placal : undefined
+      const plarel = typeof props.plarel === "number" ? props.plarel : undefined
+      const regpri = typeof props.regpri === "string" ? props.regpri : ""
       
-      // Calculate weight (parking count)
+      // Calculate weight (parking count) - default to 1 if both are missing
       const weight = Math.max(placal || plarel || 1, 1)
 
       return {

@@ -364,7 +364,7 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
    */
   useEffect(() => {
     const CACHE_KEY = "parking-data-cache"
-    const CACHE_VERSION = "2.4" // Increment to invalidate cache (simplified data format)
+    const CACHE_VERSION = "2.5" // Increment to invalidate cache (fixed validation for simplified data)
 
     const fetchParkingData = async () => {
       try {
@@ -412,9 +412,19 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
             return false
           }
           // Ensure feature has required properties
-          if (!feature.properties || typeof feature.properties.weight !== "number") {
+          if (!feature.properties) {
             return false
           }
+          const props = feature.properties as ParkingFeatureProperties & { weight?: number }
+          // API should provide 'weight', but accept placal/plarel as fallback for compatibility
+          const hasWeight = typeof props.weight === "number"
+          const hasPlacalOrPlarel = typeof props.placal === "number" || typeof props.plarel === "number"
+          // Features need either weight (from API transformation) or placal/plarel (from simplified files)
+          if (!hasWeight && !hasPlacalOrPlarel) {
+            return false
+          }
+          // regpri is used for filtering but may be missing in simplified files if empty
+          // filterParkingData handles missing regpri with || "", so it's optional here
           return true
         })
 
