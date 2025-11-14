@@ -17,25 +17,25 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://trouveruneplace.com'),
   title: {
-    default: "Trouver une place - Find parking in Paris | Free Parking Spot Finder",
+    default: "Trouver une place - Trouver un stationnement à Paris | Recherche de places de parking gratuites",
     template: "%s | Trouver une place"
   },
-  description: "Find free and paid parking spots in Paris with our interactive map. Filter by category (free, paid, electric, handicap, delivery, motorcycle) and maximize your chances of finding a parking spot quickly. Powered by Paris open data.",
+  description: "Trouvez des places de parking gratuites et payantes à Paris avec notre carte interactive. Filtrez par catégorie (gratuit, payant, électrique, handicap, livraison, deux-roues) et maximisez vos chances de trouver une place rapidement. Alimenté par les données ouvertes de Paris.",
   keywords: [
     "parking Paris",
     "stationnement Paris",
-    "parking spots Paris",
-    "free parking Paris",
-    "paid parking Paris",
-    "electric vehicle parking Paris",
-    "handicap parking Paris",
-    "delivery parking Paris",
-    "motorcycle parking Paris",
+    "place de parking Paris",
+    "parking gratuit Paris",
+    "parking payant Paris",
+    "stationnement véhicule électrique Paris",
+    "parking handicap Paris",
+    "parking livraison Paris",
+    "stationnement deux-roues Paris",
     "trouver une place de parking",
-    "parking finder",
-    "Paris parking map",
-    "interactive parking map",
-    "parking availability Paris"
+    "recherche parking",
+    "carte parking Paris",
+    "carte interactive parking",
+    "disponibilité parking Paris"
   ],
   authors: [{ name: "Trouver une place" }],
   creator: "Trouver une place",
@@ -51,21 +51,21 @@ export const metadata: Metadata = {
     alternateLocale: ["en_US", "zh_CN", "ru_RU", "es_ES", "pt_PT"],
     url: "/",
     siteName: "Trouver une place",
-    title: "Trouver une place - Find parking in Paris",
-    description: "Find free and paid parking spots in Paris with our interactive map. Filter by category and maximize your chances of finding a parking spot quickly.",
+    title: "Trouver une place - Trouver un stationnement à Paris",
+    description: "Trouvez des places de parking gratuites et payantes à Paris avec notre carte interactive. Filtrez par catégorie et maximisez vos chances de trouver une place rapidement.",
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Trouver une place - Parking finder for Paris",
+        alt: "Trouver une place - Recherche de parking à Paris",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Trouver une place - Find parking in Paris",
-    description: "Find free and paid parking spots in Paris with our interactive map.",
+    title: "Trouver une place - Trouver un stationnement à Paris",
+    description: "Trouvez des places de parking gratuites et payantes à Paris avec notre carte interactive.",
     images: ["/og-image.png"],
     creator: "@trouveruneplace",
   },
@@ -129,7 +129,7 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "WebApplication",
               "name": "Trouver une place",
-              "description": "Find free and paid parking spots in Paris with our interactive map. Filter by category and maximize your chances of finding a parking spot quickly.",
+              "description": "Trouvez des places de parking gratuites et payantes à Paris avec notre carte interactive. Filtrez par catégorie et maximisez vos chances de trouver une place rapidement.",
               "url": process.env.NEXT_PUBLIC_SITE_URL || "https://trouveruneplace.com",
               "applicationCategory": "UtilityApplication",
               "operatingSystem": "Web",
@@ -144,19 +144,19 @@ export default function RootLayout({
                 "ratingCount": "100"
               },
               "featureList": [
-                "Interactive parking map",
-                "Filter by category (free, paid, electric, handicap, delivery, motorcycle)",
-                "Address search",
-                "Real-time parking availability",
-                "Multi-language support"
+                "Carte interactive de parking",
+                "Filtrage par catégorie (gratuit, payant, électrique, handicap, livraison, deux-roues)",
+                "Recherche d'adresse",
+                "Disponibilité de parking en temps réel",
+                "Support multilingue"
               ],
               "screenshot": `${process.env.NEXT_PUBLIC_SITE_URL || 'https://trouveruneplace.com'}/og-image.png`,
               "softwareVersion": "1.0",
-              "releaseNotes": "Interactive parking finder for Paris",
-              "browserRequirements": "Requires JavaScript. Requires HTML5.",
+              "releaseNotes": "Recherche interactive de parking pour Paris",
+              "browserRequirements": "Nécessite JavaScript. Nécessite HTML5.",
               "softwareHelp": {
                 "@type": "CreativeWork",
-                "text": "Use the interactive map to find parking spots in Paris. Filter by category to see specific types of parking spaces."
+                "text": "Utilisez la carte interactive pour trouver des places de parking à Paris. Filtrez par catégorie pour voir des types spécifiques de places de stationnement."
               },
               "areaServed": {
                 "@type": "City",
