@@ -47,7 +47,7 @@ export function FAQContent() {
         </div>
 
         <div className="space-y-4">
-          {faqs.map((faq: { question: string; answer: string; source?: { text: string; url: string } }, index: number) => (
+          {faqs.map((faq: { question: string; answer: string; source?: { text: string; url: string } | null }, index: number) => (
             <Card key={index} className="border-border">
               <CardHeader>
                 <CardTitle className="text-lg md:text-xl">{faq.question}</CardTitle>
