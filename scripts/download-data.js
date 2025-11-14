@@ -19,6 +19,7 @@ const DATA_URLS = {
     'https://opendata.paris.fr/api/explore/v2.1/catalog/datasets/stationnement-en-ouvrage/exports/geojson?lang=fr&timezone=Europe%2FParis'
 };
 
+const DATA_DIR = path.join(process.cwd(), 'data');
 const PUBLIC_DATA_DIR = path.join(process.cwd(), 'public', 'data');
 
 /**
@@ -67,19 +68,29 @@ function downloadFile(url, filepath) {
  * Main function to download all data files
  */
 async function main() {
-  // Create public/data directory if it doesn't exist
-  if (!fs.existsSync(PUBLIC_DATA_DIR)) {
-    fs.mkdirSync(PUBLIC_DATA_DIR, { recursive: true });
-    console.log('Created public/data directory');
+  // Create data directory if it doesn't exist (for local development)
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
   }
 
-  // Download all files
-  const downloads = Object.entries(DATA_URLS).map(([filename, url]) => {
-    const filepath = path.join(PUBLIC_DATA_DIR, filename);
-    return downloadFile(url, filepath).catch((error) => {
+  // Create public/data directory if it doesn't exist (for Edge Runtime)
+  if (!fs.existsSync(PUBLIC_DATA_DIR)) {
+    fs.mkdirSync(PUBLIC_DATA_DIR, { recursive: true });
+  }
+
+  // Download all files to both locations
+  const downloads = Object.entries(DATA_URLS).map(async ([filename, url]) => {
+    // Download to data/ folder first
+    const dataFilepath = path.join(DATA_DIR, filename);
+    await downloadFile(url, dataFilepath).catch((error) => {
       console.error(`Error downloading ${filename}:`, error.message);
       process.exit(1);
     });
+
+    // Copy to public/data/ folder for Edge Runtime
+    const publicFilepath = path.join(PUBLIC_DATA_DIR, filename);
+    fs.copyFileSync(dataFilepath, publicFilepath);
+    console.log(`✓ Copied ${filename} to public/data/`);
   });
 
   await Promise.all(downloads);
