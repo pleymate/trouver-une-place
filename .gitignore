@@ -40,8 +40,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# data files - ignore backups but allow simplified datasets
+# data files - ignore backups and original data files
 data/*.backup
-public/data/*.geojson
-# Allow simplified GeoJSON files in data folder
-!data/*.geojson
+data/*.geojson
+# Allow simplified GeoJSON files in public/data folder
+!public/data/*.geojson

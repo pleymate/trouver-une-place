@@ -18,6 +18,7 @@ const fs = require('fs');
 const path = require('path');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
+const PUBLIC_DATA_DIR = path.join(__dirname, '..', 'public', 'data');
 
 /**
  * Simplifies parking structures data
@@ -139,9 +140,16 @@ function simplifyParkingSpots(data) {
 function main() {
   console.log('Starting dataset simplification...\n');
 
+  // Ensure public/data directory exists
+  if (!fs.existsSync(PUBLIC_DATA_DIR)) {
+    fs.mkdirSync(PUBLIC_DATA_DIR, { recursive: true });
+    console.log(`Created directory: ${PUBLIC_DATA_DIR}\n`);
+  }
+
   // Process parking structures
   const structuresPath = path.join(DATA_DIR, 'stationnement-en-ouvrage.geojson');
   const structuresBackupPath = structuresPath + '.backup';
+  const structuresPublicPath = path.join(PUBLIC_DATA_DIR, 'stationnement-en-ouvrage.geojson');
   
   if (fs.existsSync(structuresBackupPath)) {
     console.log('Processing parking structures from backup...');
@@ -149,15 +157,17 @@ function main() {
     const data = JSON.parse(fs.readFileSync(structuresBackupPath, 'utf8'));
     const simplified = simplifyParkingStructures(data);
     
-    // Write simplified data
-    fs.writeFileSync(structuresPath, JSON.stringify(simplified), 'utf8');
+    // Write simplified data to public/data only
+    const simplifiedJson = JSON.stringify(simplified);
+    fs.writeFileSync(structuresPublicPath, simplifiedJson, 'utf8');
     
-    const newSize = fs.statSync(structuresPath).size;
+    const newSize = fs.statSync(structuresPublicPath).size;
     const reduction = ((1 - newSize / originalSize) * 100).toFixed(2);
     console.log(`  Original size: ${(originalSize / 1024 / 1024).toFixed(2)} MB`);
     console.log(`  New size: ${(newSize / 1024 / 1024).toFixed(2)} MB`);
     console.log(`  Reduction: ${reduction}%`);
-    console.log(`  Features: ${data.features.length} -> ${simplified.features.length}\n`);
+    console.log(`  Features: ${data.features.length} -> ${simplified.features.length}`);
+    console.log(`  Saved to: ${structuresPublicPath}\n`);
   } else if (fs.existsSync(structuresPath)) {
     console.log('Processing parking structures...');
     const originalSize = fs.statSync(structuresPath).size;
@@ -172,15 +182,17 @@ function main() {
     const data = JSON.parse(fs.readFileSync(structuresPath, 'utf8'));
     const simplified = simplifyParkingStructures(data);
     
-    // Write simplified data
-    fs.writeFileSync(structuresPath, JSON.stringify(simplified), 'utf8');
+    // Write simplified data to public/data only
+    const simplifiedJson = JSON.stringify(simplified);
+    fs.writeFileSync(structuresPublicPath, simplifiedJson, 'utf8');
     
-    const newSize = fs.statSync(structuresPath).size;
+    const newSize = fs.statSync(structuresPublicPath).size;
     const reduction = ((1 - newSize / originalSize) * 100).toFixed(2);
     console.log(`  Original size: ${(originalSize / 1024 / 1024).toFixed(2)} MB`);
     console.log(`  New size: ${(newSize / 1024 / 1024).toFixed(2)} MB`);
     console.log(`  Reduction: ${reduction}%`);
-    console.log(`  Features: ${data.features.length} -> ${simplified.features.length}\n`);
+    console.log(`  Features: ${data.features.length} -> ${simplified.features.length}`);
+    console.log(`  Saved to: ${structuresPublicPath}\n`);
   } else {
     console.log('Warning: stationnement-en-ouvrage.geojson not found\n');
   }
@@ -188,6 +200,7 @@ function main() {
   // Process parking spots
   const spotsPath = path.join(DATA_DIR, 'stationnement-voie-publique-emplacements.geojson');
   const spotsBackupPath = spotsPath + '.backup';
+  const spotsPublicPath = path.join(PUBLIC_DATA_DIR, 'stationnement-voie-publique-emplacements.geojson');
   
   if (fs.existsSync(spotsBackupPath)) {
     console.log('Processing parking spots from backup...');
@@ -195,15 +208,17 @@ function main() {
     const data = JSON.parse(fs.readFileSync(spotsBackupPath, 'utf8'));
     const simplified = simplifyParkingSpots(data);
     
-    // Write simplified data
-    fs.writeFileSync(spotsPath, JSON.stringify(simplified), 'utf8');
+    // Write simplified data to public/data only
+    const simplifiedJson = JSON.stringify(simplified);
+    fs.writeFileSync(spotsPublicPath, simplifiedJson, 'utf8');
     
-    const newSize = fs.statSync(spotsPath).size;
+    const newSize = fs.statSync(spotsPublicPath).size;
     const reduction = ((1 - newSize / originalSize) * 100).toFixed(2);
     console.log(`  Original size: ${(originalSize / 1024 / 1024).toFixed(2)} MB`);
     console.log(`  New size: ${(newSize / 1024 / 1024).toFixed(2)} MB`);
     console.log(`  Reduction: ${reduction}%`);
-    console.log(`  Features: ${data.features.length} -> ${simplified.features.length}\n`);
+    console.log(`  Features: ${data.features.length} -> ${simplified.features.length}`);
+    console.log(`  Saved to: ${spotsPublicPath}\n`);
   } else if (fs.existsSync(spotsPath)) {
     console.log('Processing parking spots...');
     const originalSize = fs.statSync(spotsPath).size;
@@ -218,21 +233,24 @@ function main() {
     const data = JSON.parse(fs.readFileSync(spotsPath, 'utf8'));
     const simplified = simplifyParkingSpots(data);
     
-    // Write simplified data
-    fs.writeFileSync(spotsPath, JSON.stringify(simplified), 'utf8');
+    // Write simplified data to public/data only
+    const simplifiedJson = JSON.stringify(simplified);
+    fs.writeFileSync(spotsPublicPath, simplifiedJson, 'utf8');
     
-    const newSize = fs.statSync(spotsPath).size;
+    const newSize = fs.statSync(spotsPublicPath).size;
     const reduction = ((1 - newSize / originalSize) * 100).toFixed(2);
     console.log(`  Original size: ${(originalSize / 1024 / 1024).toFixed(2)} MB`);
     console.log(`  New size: ${(newSize / 1024 / 1024).toFixed(2)} MB`);
     console.log(`  Reduction: ${reduction}%`);
-    console.log(`  Features: ${data.features.length} -> ${simplified.features.length}\n`);
+    console.log(`  Features: ${data.features.length} -> ${simplified.features.length}`);
+    console.log(`  Saved to: ${spotsPublicPath}\n`);
   } else {
     console.log('Warning: stationnement-voie-publique-emplacements.geojson not found\n');
   }
 
   console.log('Dataset simplification complete!');
   console.log('Note: Original files have been backed up with .backup extension');
+  console.log('Simplified datasets have been saved to public/data/ folder');
 }
 
 // Run the script
