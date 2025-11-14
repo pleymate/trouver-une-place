@@ -1,12 +1,12 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import dynamic from "next/dynamic"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { AddressSearch } from "@/components/address-search"
 import { FaCar, FaMotorcycle, FaTruck, FaBatteryFull, FaWheelchair, FaCreditCard, FaHeart } from "react-icons/fa"
-import { HelpCircle } from "lucide-react"
+import { HelpCircle, Menu, X } from "lucide-react"
 import type { ParkingStatistics } from "@/components/map-mapbox"
 
 // Dynamically import the map component with SSR disabled
@@ -28,6 +28,45 @@ export function MapContainerComponent() {
   const [enabledFilters, setEnabledFilters] = useState<string[]>(["car", "LIVRAISON"])
   const [statistics, setStatistics] = useState<ParkingStatistics | null>(null)
   const [showMoreStats, setShowMoreStats] = useState(false)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [isMobile, setIsMobile] = useState(false)
+
+  // Check if we're on mobile/tablet
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 1024) // lg breakpoint
+      // Close sidebar on mobile when resizing to desktop
+      if (window.innerWidth >= 1024) {
+        setSidebarOpen(false)
+      }
+    }
+    
+    checkMobile()
+    window.addEventListener('resize', checkMobile)
+    return () => window.removeEventListener('resize', checkMobile)
+  }, [])
+
+  // Close sidebar when clicking outside on mobile and prevent body scroll
+  useEffect(() => {
+    if (sidebarOpen && isMobile) {
+      // Prevent body scroll when sidebar is open
+      document.body.style.overflow = 'hidden'
+      
+      const handleClickOutside = (e: MouseEvent) => {
+        const target = e.target as HTMLElement
+        if (!target.closest('aside') && !target.closest('[data-sidebar-toggle]')) {
+          setSidebarOpen(false)
+        }
+      }
+      document.addEventListener('click', handleClickOutside)
+      return () => {
+        document.removeEventListener('click', handleClickOutside)
+        document.body.style.overflow = ''
+      }
+    } else {
+      document.body.style.overflow = ''
+    }
+  }, [sidebarOpen, isMobile])
 
   const handleAddressSelect = (coordinates: { longitude: number; latitude: number } | null) => {
     setCenter(coordinates)
@@ -48,11 +87,63 @@ export function MapContainerComponent() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-6 h-[calc(100vh-5rem)] flex relative">
+    <div className="mx-auto max-w-7xl px-4 md:px-6 h-[calc(100vh-5rem)] flex relative">
+      {/* Sidebar Toggle Button - Mobile/Tablet */}
+      {isMobile && (
+        <Button
+          data-sidebar-toggle
+          variant="outline"
+          size="icon"
+          className="fixed top-[4.5rem] md:top-24 left-4 z-50 lg:hidden bg-background/90 backdrop-blur-sm shadow-md"
+          onClick={() => setSidebarOpen(!sidebarOpen)}
+          aria-label="Toggle sidebar"
+        >
+          {sidebarOpen ? (
+            <X className="h-5 w-5" />
+          ) : (
+            <Menu className="h-5 w-5" />
+          )}
+        </Button>
+      )}
+
+      {/* Backdrop Overlay - Mobile/Tablet */}
+      {isMobile && sidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Left Sidebar */}
-      <aside className="w-80 bg-card border-r border-border overflow-y-auto flex flex-col">
+      <aside
+        className={`
+          fixed lg:static
+          top-0 left-0
+          w-80 h-full lg:h-auto
+          bg-card border-r border-border
+          overflow-y-auto flex flex-col
+          z-50 lg:z-auto
+          transform transition-transform duration-300 ease-in-out
+          ${sidebarOpen || !isMobile ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
+        `}
+      >
         <Card className="border-0 shadow-none h-full rounded-none flex flex-col">
           <CardContent className="flex flex-col flex-1">
+            {/* Close button for mobile */}
+            {isMobile && (
+              <div className="flex justify-end mb-4 lg:hidden">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setSidebarOpen(false)}
+                  aria-label="Close sidebar"
+                  className="h-8 w-8"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+            )}
             <div className="space-y-4 flex-1">
               <div className="text-sm text-muted-foreground leading-relaxed pb-2 border-b border-border">
                 Ce site vous permet de rapidement identifier les zones qui proposent le plus grand nombre de places de parking afin de maximiser vos chances de trouver une place rapidement. Bonne chance...
