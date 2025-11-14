@@ -90,6 +90,10 @@ function simplifyParkingData(data: GeoJSON.FeatureCollection): GeoJSON.FeatureCo
     })
     .map((feature) => {
       const props = feature.properties as Record<string, unknown>
+      // TypeScript type narrowing: we know it's a Point from the filter above
+      if (feature.geometry.type !== "Point") {
+        throw new Error("Expected Point geometry")
+      }
       const coords = feature.geometry.coordinates as [number, number]
       
       // Extract only essential properties
