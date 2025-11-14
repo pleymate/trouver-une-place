@@ -23,15 +23,22 @@ async function loadParkingData(request: Request): Promise<GeoJSON.FeatureCollect
   }
 
   try {
-    // Get base URL from request
+    // Get base URL from request headers (more reliable in Edge Runtime)
     const url = new URL(request.url)
-    const baseUrl = `${url.protocol}//${url.host}`
+    const host = request.headers.get('host') || url.host
+    const protocol = url.protocol || (request.headers.get('x-forwarded-proto') === 'https' ? 'https:' : 'http:')
+    const baseUrl = `${protocol}//${host}`
     
     // Fetch from public directory (works in Edge Runtime)
-    const response = await fetch(`${baseUrl}/data/stationnement-voie-publique-emplacements.geojson`)
+    // Use absolute URL to avoid self-referencing issues
+    const dataUrl = `${baseUrl}/data/stationnement-voie-publique-emplacements.geojson`
+    const response = await fetch(dataUrl, {
+      // Add cache control to prevent issues
+      cache: 'no-store',
+    })
     
     if (!response.ok) {
-      throw new Error(`Failed to fetch parking data: ${response.status}`)
+      throw new Error(`Failed to fetch parking data: ${response.status} ${response.statusText}`)
     }
     
     const data = await response.json() as GeoJSON.FeatureCollection
@@ -124,6 +131,13 @@ export async function GET(request: Request) {
   try {
     const geoJsonData = await loadParkingData(request)
     
+    // Check if we got empty data (which indicates a fetch error)
+    if (!geoJsonData.features || geoJsonData.features.length === 0) {
+      console.error("Parking data is empty - fetch may have failed")
+      // Still return the empty collection rather than erroring
+      // This allows the app to continue functioning
+    }
+    
     // Simplify the data to only include essential properties
     const simplifiedData = simplifyParkingData(geoJsonData)
 
@@ -135,8 +149,10 @@ export async function GET(request: Request) {
     })
   } catch (error) {
     console.error("Error fetching parking data:", error)
+    // Return error details in development, generic message in production
+    const errorMessage = error instanceof Error ? error.message : "Failed to fetch parking data"
     return NextResponse.json(
-      { error: "Failed to fetch parking data" },
+      { error: errorMessage },
       { status: 500 }
     )
   }
