@@ -56,6 +56,119 @@ export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
   const abortControllerRef = useRef<AbortController | null>(null)
 
   /**
+   * Normalizes a string for comparison by removing accents, converting to lowercase,
+   * and removing extra whitespace.
+   * 
+   * @param str - String to normalize
+   * @returns Normalized string
+   */
+  const normalizeString = (str: string): string => {
+    return str
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '') // Remove accents
+      .replace(/\s+/g, ' ')
+      .trim()
+  }
+
+  /**
+   * Calculates relevance score for a geocoding result based on how well it matches the query.
+   * Higher scores indicate better matches.
+   * 
+   * @param query - User's search query (normalized)
+   * @param properties - Address properties from geocoding API
+   * @param formattedName - Formatted address string
+   * @returns Relevance score (0-100)
+   */
+  const calculateRelevanceScore = (
+    query: string,
+    properties: any,
+    formattedName: string
+  ): number => {
+    const normalizedQuery = normalizeString(query)
+    const normalizedName = normalizeString(formattedName)
+    const normalizedStreet = normalizeString(properties.street || '')
+    const normalizedCity = normalizeString(properties.city || '')
+    const normalizedDistrict = normalizeString(properties.district || '')
+    const normalizedPostcode = properties.postcode || ''
+    const houseNumber = properties.housenumber || ''
+    
+    // Split query into words for multi-word matching
+    const queryWords = normalizedQuery.split(/\s+/).filter(w => w.length > 0)
+    const allWordsMatch = (text: string) => {
+      return queryWords.every(word => text.includes(word))
+    }
+    
+    let score = 0
+    
+    // Exact match in formatted name (highest priority)
+    if (normalizedName === normalizedQuery) {
+      score += 50
+    } else if (normalizedName.startsWith(normalizedQuery)) {
+      score += 40
+    } else if (normalizedName.includes(normalizedQuery)) {
+      score += 30
+    } else if (allWordsMatch(normalizedName)) {
+      // All query words appear in the name (multi-word match)
+      score += 25
+    }
+    
+    // Exact match in street name (very high priority)
+    if (normalizedStreet === normalizedQuery) {
+      score += 45
+    } else if (normalizedStreet.startsWith(normalizedQuery)) {
+      score += 35
+    } else if (normalizedStreet.includes(normalizedQuery)) {
+      score += 25
+    } else if (allWordsMatch(normalizedStreet)) {
+      // All query words appear in the street name
+      score += 20
+    }
+    
+    // House number match (if query contains numbers)
+    const queryNumbers = query.replace(/\D/g, '')
+    if (queryNumbers && houseNumber && houseNumber.includes(queryNumbers)) {
+      score += 20
+    }
+    
+    // Postcode match (if query looks like a postcode)
+    if (/^\d{5}$/.test(query.trim()) && normalizedPostcode === query.trim()) {
+      score += 30
+    } else if (normalizedPostcode.startsWith(query.trim())) {
+      score += 15
+    }
+    
+    // District match
+    if (normalizedDistrict.includes(normalizedQuery)) {
+      score += 15
+    } else if (allWordsMatch(normalizedDistrict)) {
+      score += 10
+    }
+    
+    // City match (lower priority since we're in Paris)
+    if (normalizedCity.includes(normalizedQuery) && normalizedCity !== 'paris') {
+      score += 10
+    }
+    
+    // Bonus for having street + house number (more specific address)
+    if (properties.street && properties.housenumber) {
+      score += 5
+    }
+    
+    // Bonus for Paris postcode
+    if (normalizedPostcode.startsWith('75')) {
+      score += 3
+    }
+    
+    // Penalty for very long names (less specific)
+    if (formattedName.length > 50) {
+      score -= 5
+    }
+    
+    return Math.max(0, Math.min(100, score))
+  }
+
+  /**
    * Formats address properties into a concise, readable string.
    * Prioritizes street name and number, then city/district, then postcode.
    * 
@@ -138,8 +251,9 @@ export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
         // Using Photon API - free geocoding service, faster than Nominatim
         // Strictly limited to Paris city limits only (not suburbs)
         // bbox format: minLon,minLat,maxLon,maxLat (Paris city bounds)
+        // Increased limit to get more candidates for better ranking
         const response = await fetch(
-          `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=10&bbox=2.2241,48.8156,2.4699,48.9022&lang=fr`,
+          `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=20&bbox=2.2241,48.8156,2.4699,48.9022&lang=fr`,
           { signal: abortController.signal }
         )
 
@@ -151,8 +265,8 @@ export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
         if (response.ok) {
           const data = await response.json()
           
-          // Transform Photon response to match our interface
-          const features: GeocodingFeature[] = (data.features || [])
+          // Transform Photon response to match our interface with relevance scoring
+          const featuresWithScores: Array<GeocodingFeature & { relevanceScore: number }> = (data.features || [])
             .filter((item: any) => {
               const coords = item.geometry?.coordinates
               if (!coords || coords.length < 2) return false
@@ -183,33 +297,43 @@ export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
               
               return isParisPostcode || isParisCity || isParisName || isStreet
             })
-            .slice(0, 5) // Limit to 5 results after filtering
             .map((item: any, index: number) => {
               const coords = item.geometry?.coordinates || []
-              const formattedName = formatAddress(item.properties || {})
+              const props = item.properties || {}
+              const formattedName = formatAddress(props)
+              
+              // Calculate relevance score based on query match
+              const relevanceScore = calculateRelevanceScore(query, props, formattedName)
               
               // Create unique ID using multiple properties + index to avoid duplicates
-              const osmId = item.properties?.osm_id || ''
-              const osmType = item.properties?.osm_type || ''
+              const osmId = props.osm_id || ''
+              const osmType = props.osm_type || ''
               const lon = coords[0]?.toFixed(6) || ''
               const lat = coords[1]?.toFixed(6) || ''
               const uniqueId = `photon-${osmId}-${osmType}-${lon}-${lat}-${index}`
               
               return {
                 id: uniqueId,
-                place_name: formattedName || item.properties?.name || 'Adresse',
+                place_name: formattedName || props.name || 'Adresse',
                 center: [parseFloat(coords[0]), parseFloat(coords[1])] as [number, number],
                 geometry: {
                   type: 'Point',
                   coordinates: [parseFloat(coords[0]), parseFloat(coords[1])] as [number, number],
                 },
+                relevanceScore,
               }
             })
           
+          // Sort by relevance score (highest first), then limit to top 8 results
+          const sortedFeatures = featuresWithScores
+            .sort((a, b) => b.relevanceScore - a.relevanceScore)
+            .slice(0, 8)
+            .map(({ relevanceScore, ...feature }) => feature) // Remove relevanceScore from final result
+          
           // Only update if request wasn't aborted
           if (!abortController.signal.aborted) {
-            setSuggestions(features)
-            setIsOpen(features.length > 0)
+            setSuggestions(sortedFeatures)
+            setIsOpen(sortedFeatures.length > 0)
           }
         }
       } catch (error: any) {
