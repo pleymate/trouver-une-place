@@ -7,14 +7,14 @@ export const translations = {
       subtitle: "(à Paris)",
     },
     addressSearch: {
-      placeholder: "Rechercher une adresse...",
+      placeholder: "Chercher une adresse pour trouver un parking...",
       selectedAddress: "Adresse sélectionnée",
       recenter: "Recentrer",
       clear: "Effacer",
     },
     map: {
-      loading: "Chargement de la carte...",
-      description: "Ce site vous permet de rapidement identifier les zones qui proposent le plus grand nombre de places de parking afin de maximiser vos chances de trouver une place rapidement. Bonne chance...",
+      loading: "Chargement de la carte de stationnement...",
+      description: "Guide complet pour trouver une place de parking à Paris. Utilisez cette carte interactive de stationnement pour chercher et trouver rapidement des places de parking gratuites ou payantes près de vous. Recherchez par adresse et filtrez par catégorie pour trouver le stationnement idéal.",
       filterByCategory: "Filtrer par catégorie",
       car: "Gratuit",
       motorcycle: "Deux-roues",
@@ -44,8 +44,8 @@ export const translations = {
       madeWith: "Fait avec",
       inParis: "à Paris, France",
       poweredBy: "Alimenté par les données ouvertes de Paris",
-      copyright: "Trouver une place",
-      datasetDate: "Données mises à jour le",
+      copyright: "Trouver une place - Guide et carte de stationnement à Paris",
+      datasetDate: "Données de stationnement mises à jour le",
     },
   },
   en: {

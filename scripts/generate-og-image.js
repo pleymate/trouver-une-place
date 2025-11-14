@@ -53,7 +53,7 @@ async function generateOGImage() {
               fill="${textColor}" 
               text-anchor="middle" 
               opacity="0.9">
-          Trouver un stationnement à Paris
+          Guide et carte de stationnement
         </text>
         
         <!-- Description -->
@@ -63,7 +63,7 @@ async function generateOGImage() {
               fill="${textColor}" 
               text-anchor="middle" 
               opacity="0.8">
-          Carte interactive de parking
+          Chercher une place de parking à Paris
         </text>
         
         <!-- Features list -->
