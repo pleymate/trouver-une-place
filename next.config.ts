@@ -5,6 +5,9 @@ import type { NextConfig } from "next";
  * Optimizes performance, security, and SEO
  */
 const nextConfig: NextConfig = {
+  // Cloudflare Pages compatibility
+  output: 'standalone',
+  
   // Enable gzip compression for better performance
   compress: true,
   

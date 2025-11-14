@@ -41,6 +41,200 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
+## Deployment to Cloudflare Pages (Free Plan)
+
+Follow these step-by-step instructions to deploy your Next.js application to Cloudflare Pages using their free plan.
+
+### Prerequisites
+
+1. **Cloudflare Account**: Sign up for a free account at [cloudflare.com](https://www.cloudflare.com)
+2. **Git Repository**: Your code should be in a Git repository (GitHub, GitLab, or Bitbucket)
+3. **Node.js**: Ensure you have Node.js installed locally (for testing builds)
+
+### Step 1: Install Cloudflare Next.js Adapter
+
+Cloudflare Pages requires a special adapter to run Next.js applications. Install it as a dev dependency:
+
+**Important Note for Next.js 16**: The `@cloudflare/next-on-pages` package currently only officially supports Next.js up to version 15.5.2. If you're using Next.js 16 (like this project), you'll need to use the `--legacy-peer-deps` flag:
+
+```bash
+npm install --save-dev @cloudflare/next-on-pages@^1.13.16 --legacy-peer-deps
+```
+
+**Alternative**: Cloudflare recommends using the [OpenNext adapter](https://opennext.js.org/cloudflare) for newer Next.js versions. However, `@cloudflare/next-on-pages` should still work with Next.js 16 using the legacy peer deps flag.
+
+### Step 2: Update package.json Scripts
+
+Add a build script for Cloudflare Pages. Update your `package.json` scripts section:
+
+```json
+"scripts": {
+  "dev": "next dev",
+  "build": "next build",
+  "start": "next start",
+  "lint": "eslint",
+  "pages:build": "npx @cloudflare/next-on-pages"
+}
+```
+
+### Step 3: Update next.config.ts
+
+Add the Cloudflare adapter configuration to your `next.config.ts`:
+
+```typescript
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  // ... existing config ...
+  
+  // Cloudflare Pages compatibility
+  output: 'standalone',
+  
+  // ... rest of your config ...
+};
+
+export default nextConfig;
+```
+
+**Note**: The `output: 'standalone'` setting is optional but recommended for Cloudflare Pages.
+
+### Step 4: Create wrangler.toml (Optional but Recommended)
+
+Create a `wrangler.toml` file in your project root for Cloudflare Pages configuration:
+
+```toml
+name = "trouveruneplace"
+compatibility_date = "2024-01-01"
+pages_build_output_dir = ".vercel/output/static"
+```
+
+### Step 5: Push Your Code to Git
+
+Make sure all your changes are committed and pushed to your Git repository:
+
+```bash
+git add .
+git commit -m "Add Cloudflare Pages configuration"
+git push origin main
+```
+
+### Step 6: Connect Repository to Cloudflare Pages
+
+1. **Log in to Cloudflare Dashboard**
+   - Go to [dash.cloudflare.com](https://dash.cloudflare.com)
+   - Sign in with your Cloudflare account
+
+2. **Navigate to Pages**
+   - Click on **"Workers & Pages"** in the left sidebar
+   - Click **"Create application"**
+   - Select **"Pages"** tab
+   - Click **"Connect to Git"**
+
+3. **Authorize Git Provider**
+   - Choose your Git provider (GitHub, GitLab, or Bitbucket)
+   - Authorize Cloudflare to access your repositories
+   - Select the repository containing your Next.js project
+
+### Step 7: Configure Build Settings
+
+In the Cloudflare Pages setup form, configure the following:
+
+- **Project name**: `trouveruneplace` (or your preferred name)
+- **Production branch**: `main` (or `master` if that's your default branch)
+- **Framework preset**: `Next.js` (Cloudflare will auto-detect this)
+- **Build command**: `npm install --legacy-peer-deps && npm run build && npm run pages:build`
+  - **Note**: The `--legacy-peer-deps` flag is needed for Next.js 16 compatibility
+- **Build output directory**: `.vercel/output/static`
+- **Root directory**: `/` (leave as default unless your project is in a subdirectory)
+- **Node.js version**: `20` (or latest LTS version)
+
+### Step 8: Set Environment Variables (If Needed)
+
+If your project uses environment variables (like `NEXT_PUBLIC_SITE_URL`):
+
+1. In the Cloudflare Pages project settings, go to **"Settings"** → **"Environment Variables"**
+2. Click **"Add variable"**
+3. Add your variables:
+   - **Variable name**: `NEXT_PUBLIC_SITE_URL`
+   - **Value**: `https://your-project-name.pages.dev` (or your custom domain)
+   - **Environment**: Select **"Production"**, **"Preview"**, or **"Both"**
+4. Click **"Save"**
+
+**Important**: After adding environment variables, you'll need to trigger a new deployment for them to take effect.
+
+### Step 9: Deploy
+
+1. Click **"Save and Deploy"** in the Cloudflare Pages setup
+2. Cloudflare will start building your project
+3. You can watch the build progress in real-time
+4. Once complete, your site will be live at: `https://your-project-name.pages.dev`
+
+### Step 10: Custom Domain (Optional)
+
+To use your own domain:
+
+1. In your Cloudflare Pages project, go to **"Custom domains"**
+2. Click **"Set up a custom domain"**
+3. Enter your domain name (e.g., `trouveruneplace.com`)
+4. Follow the DNS configuration instructions
+5. Cloudflare will automatically provision SSL certificates
+
+### Step 11: Verify Deployment
+
+After deployment, verify everything works:
+
+1. **Visit your site**: Open `https://your-project-name.pages.dev`
+2. **Check build logs**: Review any warnings or errors in the Cloudflare dashboard
+3. **Test functionality**: Verify maps, search, and all features work correctly
+4. **Check SEO files**: Verify `/sitemap.xml`, `/robots.txt`, and `/manifest.json` are accessible
+
+### Troubleshooting
+
+#### Build Fails
+
+- **Check Node.js version**: Ensure you're using Node.js 18+ in build settings
+- **Review build logs**: Check the detailed logs in Cloudflare Pages dashboard
+- **Test locally**: Run `npm run build` locally to verify your Next.js build works. The `pages:build` step may not work on Windows locally, but this is fine - it will work correctly on Cloudflare's Linux build environment
+- **Next.js 16 compatibility**: If using Next.js 16, ensure you installed dependencies with `--legacy-peer-deps`. You may need to configure Cloudflare Pages to use `npm install --legacy-peer-deps` in the build settings
+- **Windows local testing**: If `npm run pages:build` fails on Windows with an "ENOENT" error, this is expected. The build will work fine on Cloudflare Pages (which uses Linux). You can still test your Next.js build with `npm run build`
+
+#### Environment Variables Not Working
+
+- **Redeploy**: Environment variables require a new deployment to take effect
+- **Check naming**: Ensure variable names match exactly (case-sensitive)
+- **Verify scope**: Make sure variables are set for the correct environment (Production/Preview)
+
+#### Map or API Routes Not Working
+
+- **Check API routes**: Cloudflare Pages supports Next.js API routes
+- **Verify CORS**: If calling external APIs, ensure CORS headers are properly configured
+- **Check console**: Use browser developer tools to check for errors
+
+### Continuous Deployment
+
+Cloudflare Pages automatically deploys:
+- **Production**: Every push to your main branch
+- **Preview**: Every pull request gets its own preview URL
+
+You can disable auto-deployments in **Settings** → **Builds & deployments** if needed.
+
+### Free Plan Limits
+
+The Cloudflare Pages free plan includes:
+- ✅ Unlimited sites
+- ✅ Unlimited requests
+- ✅ 500 builds per month
+- ✅ Custom domains
+- ✅ Automatic SSL certificates
+- ✅ Global CDN
+- ✅ Preview deployments for pull requests
+
+### Additional Resources
+
+- [Cloudflare Pages Documentation](https://developers.cloudflare.com/pages/)
+- [Next.js on Cloudflare Pages Guide](https://developers.cloudflare.com/pages/framework-guides/nextjs/)
+- [Cloudflare Community](https://community.cloudflare.com/)
+
 ## SEO Setup
 
 This project includes comprehensive SEO optimizations for search engines. Follow these steps to complete the SEO setup:
