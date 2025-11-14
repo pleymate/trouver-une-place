@@ -2,8 +2,9 @@
 
 import { useEffect, useState, useRef, useCallback } from "react"
 import { useTheme } from "next-themes"
-import Map, { Marker, Source, Layer } from "react-map-gl/mapbox"
-import type { MapRef } from "react-map-gl/mapbox"
+import Map, { Marker, Source, Layer } from "react-map-gl/maplibre"
+import type { MapRef } from "react-map-gl/maplibre"
+import "maplibre-gl/dist/maplibre-gl.css"
 import { PiMapPinSimple } from "react-icons/pi"
 import { LuCircleParking } from "react-icons/lu"
 import type { GeoJSON } from "geojson"
@@ -18,10 +19,11 @@ const PARIS_CENTER = {
 const DEFAULT_ZOOM = 13
 const ADDRESS_ZOOM = 16 // More zoomed in when selecting an address
 
-// Mapbox style URLs
-const MAPBOX_STYLES = {
-  light: "mapbox://styles/mapbox/light-v11",
-  dark: "mapbox://styles/mapbox/dark-v11",
+// Free map style URLs using OpenMapTiles
+// These are free alternatives that work with MapLibre
+const MAP_STYLES = {
+  light: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
+  dark: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
 }
 
 // Filter parking data based on enabled filters
@@ -268,7 +270,7 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
 
   // Determine the actual theme (handles system theme)
   const currentTheme = resolvedTheme || theme || "dark"
-  const mapStyle = currentTheme === "dark" ? MAPBOX_STYLES.dark : MAPBOX_STYLES.light
+  const mapStyle = currentTheme === "dark" ? MAP_STYLES.dark : MAP_STYLES.light
 
   // Apply filters when enabledFilters or allParkingData changes
   useEffect(() => {
@@ -486,9 +488,6 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
     }
   }, [center, recenterKey, mounted, handleMapMoveEnd])
 
-  // Get Mapbox token from environment variable
-  const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || ""
-
   if (!mounted) {
     return (
       <div className="flex-1 bg-muted flex items-center justify-center">
@@ -497,24 +496,10 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
     )
   }
 
-  if (!mapboxToken) {
-    return (
-      <div className="flex-1 bg-muted flex items-center justify-center">
-        <div className="text-center p-4">
-          <p className="text-muted-foreground mb-2">Token Mapbox requis</p>
-          <p className="text-sm text-muted-foreground">
-            Veuillez ajouter NEXT_PUBLIC_MAPBOX_TOKEN à vos variables d&apos;environnement
-          </p>
-        </div>
-      </div>
-    )
-  }
-
   return (
     <div className="flex-1 relative">
       <Map
         ref={mapRef}
-        mapboxAccessToken={mapboxToken}
         initialViewState={{
           ...PARIS_CENTER,
           zoom: DEFAULT_ZOOM,

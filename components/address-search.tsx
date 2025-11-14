@@ -37,41 +37,177 @@ export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const isSelectingRef = useRef(false) // Track when we're selecting an address to prevent refetch
+  const abortControllerRef = useRef<AbortController | null>(null) // For canceling previous requests
 
-  const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || ""
+  // Format address to be concise and readable
+  const formatAddress = (properties: any): string => {
+    const parts: string[] = []
+    
+    // For streets: show street name + house number if available
+    if (properties.street) {
+      if (properties.housenumber) {
+        parts.push(`${properties.housenumber} ${properties.street}`)
+      } else {
+        parts.push(properties.street)
+      }
+    }
+    
+    // For places/POIs: show name first
+    if (properties.name && !properties.street) {
+      parts.push(properties.name)
+    }
+    
+    // Add city/district - only if different from Paris
+    if (properties.city && properties.city.toLowerCase() !== 'paris') {
+      parts.push(properties.city)
+    } else if (properties.district && !properties.city) {
+      parts.push(properties.district)
+    }
+    
+    // Add postcode for Paris addresses (75xxx)
+    if (properties.postcode && properties.postcode.startsWith('75')) {
+      // Only add if we don't have much context yet
+      if (parts.length === 1) {
+        parts.push(properties.postcode)
+      }
+    }
+    
+    // Fallback: use name if available
+    if (parts.length === 0) {
+      if (properties.name) {
+        return properties.name
+      }
+      // Last resort: use the raw properties
+      return properties.street || properties.city || 'Adresse'
+    }
+    
+    return parts.join(', ')
+  }
 
-  // Fetch suggestions from Mapbox Geocoding API
+  // Fetch suggestions from Photon (Komoot) - faster and more concise than Nominatim
+  // Free geocoding service with no strict rate limits
   useEffect(() => {
     // Don't fetch if we're currently selecting an address
     if (isSelectingRef.current) {
       return
     }
 
-    // Don't fetch if query is empty or token is missing
-    if (!query.trim() || !mapboxToken) {
+    // Don't fetch if query is empty or too short
+    if (!query.trim() || query.trim().length < 2) {
+      setSuggestions([])
+      setIsOpen(false)
       return
     }
 
+    // Cancel previous request if it exists
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort()
+    }
+
     const timeoutId = setTimeout(async () => {
+      // Create new AbortController for this request
+      const abortController = new AbortController()
+      abortControllerRef.current = abortController
+
       try {
+        // Using Photon API - faster than Nominatim, better formatted results
+        // Strictly limited to Paris city limits only (not suburbs)
+        // bbox format: minLon,minLat,maxLon,maxLat (Paris city bounds)
         const response = await fetch(
-          `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(query)}.json?access_token=${mapboxToken}&limit=5&proximity=2.3522,48.8566&country=fr`
+          `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=10&bbox=2.2241,48.8156,2.4699,48.9022&lang=fr`,
+          { signal: abortController.signal }
         )
 
-        if (response.ok) {
-          const data: GeocodingResponse = await response.json()
-          setSuggestions(data.features)
-          setIsOpen(data.features.length > 0)
+        // Check if request was aborted
+        if (abortController.signal.aborted) {
+          return
         }
-      } catch (error) {
-        console.error("Error fetching address suggestions:", error)
-        setSuggestions([])
-        setIsOpen(false)
-      }
-    }, 300) // Debounce for 300ms
 
-    return () => clearTimeout(timeoutId)
-  }, [query, mapboxToken])
+        if (response.ok) {
+          const data = await response.json()
+          
+          // Transform Photon response to match our interface
+          const features: GeocodingFeature[] = (data.features || [])
+            .filter((item: any) => {
+              const coords = item.geometry?.coordinates
+              if (!coords || coords.length < 2) return false
+              
+              const lon = coords[0]
+              const lat = coords[1]
+              const props = item.properties || {}
+              
+              // Strict Paris city limits (not metropolitan area)
+              const withinBounds = lon >= 2.2241 && lon <= 2.4699 && lat >= 48.8156 && lat <= 48.9022
+              
+              if (!withinBounds) return false
+              
+              // Additional filtering: prefer results with Paris postcode (75xxx) or city name
+              const postcode = props.postcode || ''
+              const city = (props.city || '').toLowerCase()
+              const name = (props.name || '').toLowerCase()
+              
+              // Accept if:
+              // 1. Has Paris postcode (75xxx)
+              // 2. City name contains "paris"
+              // 3. Name contains "paris" (for landmarks)
+              // 4. Or it's a street/address (which should be in Paris if within bounds)
+              const isParisPostcode = postcode.startsWith('75')
+              const isParisCity = city.includes('paris')
+              const isParisName = name.includes('paris')
+              const isStreet = props.street || props.housenumber
+              
+              return isParisPostcode || isParisCity || isParisName || isStreet
+            })
+            .slice(0, 5) // Limit to 5 results after filtering
+            .map((item: any, index: number) => {
+              const coords = item.geometry?.coordinates || []
+              const formattedName = formatAddress(item.properties || {})
+              
+              // Create unique ID using multiple properties + index to avoid duplicates
+              const osmId = item.properties?.osm_id || ''
+              const osmType = item.properties?.osm_type || ''
+              const lon = coords[0]?.toFixed(6) || ''
+              const lat = coords[1]?.toFixed(6) || ''
+              const uniqueId = `photon-${osmId}-${osmType}-${lon}-${lat}-${index}`
+              
+              return {
+                id: uniqueId,
+                place_name: formattedName || item.properties?.name || 'Adresse',
+                center: [parseFloat(coords[0]), parseFloat(coords[1])] as [number, number],
+                geometry: {
+                  type: 'Point',
+                  coordinates: [parseFloat(coords[0]), parseFloat(coords[1])] as [number, number],
+                },
+              }
+            })
+          
+          // Only update if request wasn't aborted
+          if (!abortController.signal.aborted) {
+            setSuggestions(features)
+            setIsOpen(features.length > 0)
+          }
+        }
+      } catch (error: any) {
+        // Ignore abort errors
+        if (error.name === 'AbortError') {
+          return
+        }
+        console.error("Error fetching address suggestions:", error)
+        if (!abortController.signal.aborted) {
+          setSuggestions([])
+          setIsOpen(false)
+        }
+      }
+    }, 250) // Reduced debounce for faster response
+
+    return () => {
+      clearTimeout(timeoutId)
+      // Cancel request if component unmounts or query changes
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort()
+      }
+    }
+  }, [query])
 
   // Handle keyboard navigation
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -175,7 +311,7 @@ export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
             setQuery(newValue)
             setSelectedIndex(-1)
             // Clear suggestions if query is empty
-            if (!newValue.trim() || !mapboxToken) {
+            if (!newValue.trim()) {
               setSuggestions([])
               setIsOpen(false)
             }
@@ -199,21 +335,31 @@ export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
 
       {isOpen && suggestions.length > 0 && (
         <div className="absolute z-50 w-full mt-1 bg-popover border border-border rounded-md shadow-lg max-h-60 overflow-auto">
-          {suggestions.map((feature, index) => (
-            <button
-              key={feature.id}
-              type="button"
-              onMouseDown={(e) => {
-                e.preventDefault()
-                handleSelect(feature)
-              }}
-              className={`w-full text-left px-4 py-2 text-sm hover:bg-accent focus:bg-accent focus:outline-none transition-colors ${
-                index === selectedIndex ? "bg-accent" : ""
-              }`}
-            >
-              <div className="font-medium">{feature.place_name}</div>
-            </button>
-          ))}
+          {suggestions.map((feature, index) => {
+            // Split address into main part and secondary part for better display
+            const addressParts = feature.place_name.split(', ')
+            const mainAddress = addressParts[0]
+            const secondaryInfo = addressParts.slice(1).join(', ')
+            
+            return (
+              <button
+                key={feature.id}
+                type="button"
+                onMouseDown={(e) => {
+                  e.preventDefault()
+                  handleSelect(feature)
+                }}
+                className={`w-full text-left px-4 py-2.5 text-sm hover:bg-accent focus:bg-accent focus:outline-none transition-colors ${
+                  index === selectedIndex ? "bg-accent" : ""
+                }`}
+              >
+                <div className="font-medium text-foreground">{mainAddress}</div>
+                {secondaryInfo && (
+                  <div className="text-xs text-muted-foreground mt-0.5 truncate">{secondaryInfo}</div>
+                )}
+              </button>
+            )
+          })}
         </div>
       )}
 
