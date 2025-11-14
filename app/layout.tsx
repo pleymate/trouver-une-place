@@ -89,6 +89,7 @@ export const metadata: Metadata = {
     "geo.placename": "Paris",
     "geo.position": "48.8566;2.3522",
     "ICBM": "48.8566, 2.3522",
+    "msvalidate.01": "B98AD7E1D07F33A1EC99D90562FED95E",
   },
 };
 

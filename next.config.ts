@@ -60,10 +60,23 @@ const nextConfig: NextConfig = {
   
   /**
    * URL redirects for SEO purposes
-   * Currently empty, but can be used for URL migrations
+   * Redirects from old Cloudflare Pages domain to new custom domain
+   * Note: For Cloudflare Pages, also configure redirects in Pages dashboard
    */
   async redirects() {
-    return [];
+    return [
+      {
+        source: '/:path*',
+        has: [
+          {
+            type: 'host',
+            value: 'trouver-une-place.pages.dev',
+          },
+        ],
+        destination: 'https://trouveruneplace.com/:path*',
+        permanent: true,
+      },
+    ];
   },
 };
 

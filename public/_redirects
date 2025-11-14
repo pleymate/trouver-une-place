@@ -1,0 +1,7 @@
+# Cloudflare Pages redirects file
+# Redirects from old domain to new custom domain
+# This ensures all old links continue to work
+
+# Redirect old Cloudflare Pages domain to new custom domain
+https://trouver-une-place.pages.dev/* https://trouveruneplace.com/:splat 301
+
