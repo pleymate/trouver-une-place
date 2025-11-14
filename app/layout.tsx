@@ -7,11 +7,15 @@ import { LanguageProvider } from "@/components/language-provider";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
+  display: "swap",
+  preload: false, // Disable preload to avoid Turbopack issues with @cloudflare/next-on-pages
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  display: "swap",
+  preload: false, // Disable preload to avoid Turbopack issues with @cloudflare/next-on-pages
 });
 
 export const metadata: Metadata = {

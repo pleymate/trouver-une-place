@@ -8,6 +8,11 @@ const nextConfig: NextConfig = {
   // Enable gzip compression for better performance
   compress: true,
   
+  // Disable Turbopack for Cloudflare Pages compatibility
+  // Turbopack has issues with Google Fonts when used with @cloudflare/next-on-pages
+  experimental: {
+    turbo: false,
+  },
   
   // Image optimization settings
   images: {
