@@ -53,7 +53,7 @@ export function MapContainerComponent() {
   const t = translations[language]
   const [center, setCenter] = useState<{ longitude: number; latitude: number } | null>(null)
   const [recenterKey, setRecenterKey] = useState(0)
-  const [enabledFilters, setEnabledFilters] = useState<string[]>(["car", "LIVRAISON"])
+  const [enabledFilters, setEnabledFilters] = useState<string[]>(["car", "LIVRAISON", "PAYANT MIXTE"])
   const [statistics, setStatistics] = useState<ParkingStatistics | null>(null)
   const [showMoreStats, setShowMoreStats] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -89,7 +89,12 @@ export function MapContainerComponent() {
       
       const handleClickOutside = (e: MouseEvent) => {
         const target = e.target as HTMLElement
-        if (!target.closest('aside') && !target.closest('[data-sidebar-toggle]')) {
+        // Don't close if clicking inside sidebar, on toggle button, or on clear button
+        if (
+          !target.closest('aside') && 
+          !target.closest('[data-sidebar-toggle]') &&
+          !target.closest('[data-prevent-sidebar-close]')
+        ) {
           setSidebarOpen(false)
         }
       }
@@ -102,6 +107,7 @@ export function MapContainerComponent() {
       document.body.style.overflow = ''
     }
   }, [sidebarOpen, isMobile])
+
 
   /**
    * Fetches the dataset modification date from the API.
@@ -127,12 +133,27 @@ export function MapContainerComponent() {
   /**
    * Handles address selection from the address search component.
    * Updates map center and forces recentering by incrementing the key.
+   * Manages sidebar visibility based on the action type.
    */
-  const handleAddressSelect = (coordinates: { longitude: number; latitude: number } | null) => {
+  const handleAddressSelect = (
+    coordinates: { longitude: number; latitude: number } | null,
+    action: 'select' | 'recenter' | 'clear'
+  ) => {
     setCenter(coordinates)
     // Increment key to force update even if coordinates are the same
     if (coordinates) {
       setRecenterKey((prev) => prev + 1)
+    }
+    
+    // Handle sidebar visibility on mobile based on action
+    if (isMobile) {
+      if (action === 'select' || action === 'recenter') {
+        // Hide sidebar when selecting or recentering an address
+        setSidebarOpen(false)
+      } else if (action === 'clear') {
+        // Explicitly keep sidebar open when clearing (don't change state)
+        // The sidebar state remains unchanged - this is intentional
+      }
     }
   }
 

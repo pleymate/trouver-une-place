@@ -21,10 +21,15 @@ interface GeocodingFeature {
 }
 
 /**
+ * Action type for address selection
+ */
+type AddressAction = 'select' | 'recenter' | 'clear'
+
+/**
  * Props for AddressSearch component
  */
 interface AddressSearchProps {
-  onAddressSelect: (coordinates: { longitude: number; latitude: number } | null) => void
+  onAddressSelect: (coordinates: { longitude: number; latitude: number } | null, action: AddressAction) => void
 }
 
 /**
@@ -277,7 +282,7 @@ export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
     if (inputRef.current) {
       inputRef.current.blur()
     }
-    onAddressSelect(coordinates)
+    onAddressSelect(coordinates, 'select')
     // Reset flag after a short delay to allow state updates to complete
     setTimeout(() => {
       isSelectingRef.current = false
@@ -287,15 +292,19 @@ export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
   /**
    * Clears the selected address and resets the search input.
    */
-  const handleClear = () => {
-    isSelectingRef.current = false // Reset flag when clearing
+  const handleClear = (e?: React.MouseEvent) => {
+    // Prevent event from bubbling up to avoid triggering click-outside handlers
+    if (e) {
+      e.stopPropagation()
+      e.preventDefault()
+    }
+    isSelectingRef.current = false
     setQuery("")
     setSelectedAddress(null)
     setSelectedCoordinates(null)
     setIsOpen(false)
     setSelectedIndex(-1)
-    onAddressSelect(null)
-    // Focus the input after clearing
+    onAddressSelect(null, 'clear')
     if (inputRef.current) {
       inputRef.current.focus()
     }
@@ -310,7 +319,7 @@ export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
       onAddressSelect({
         longitude: selectedCoordinates.longitude,
         latitude: selectedCoordinates.latitude,
-      })
+      }, 'recenter')
     }
   }
 
@@ -418,6 +427,7 @@ export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
               type="button"
               variant="outline"
               size="sm"
+              data-prevent-sidebar-close
               onClick={handleClear}
               className="h-7 text-xs flex-1"
             >
