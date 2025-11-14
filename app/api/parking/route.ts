@@ -56,16 +56,84 @@ async function loadParkingData(): Promise<GeoJSON.FeatureCollection> {
 }
 
 /**
- * API route handler for fetching parking data.
- * Returns GeoJSON FeatureCollection with all parking spots.
+ * Simplifies GeoJSON features to only include essential data:
+ * - Coordinates (lon, lat)
+ * - placal or plarel (parking count)
+ * - regpri (parking type for filtering)
  * 
- * @returns NextResponse with parking data or error
+ * This dramatically reduces file size by removing all unnecessary properties.
+ * 
+ * @param data - Full GeoJSON FeatureCollection
+ * @returns Simplified GeoJSON FeatureCollection
+ */
+function simplifyParkingData(data: GeoJSON.FeatureCollection): GeoJSON.FeatureCollection {
+  if (!data || !data.features) {
+    return { type: "FeatureCollection", features: [] }
+  }
+
+  const simplifiedFeatures = data.features
+    .filter((feature) => {
+      // Only include Point geometries
+      if (!feature.geometry || feature.geometry.type !== "Point") {
+        return false
+      }
+      const coords = feature.geometry.coordinates
+      if (!coords || coords.length < 2) {
+        return false
+      }
+      // Validate coordinates
+      const [lon, lat] = coords as [number, number]
+      if (typeof lon !== "number" || typeof lat !== "number" || isNaN(lon) || isNaN(lat)) {
+        return false
+      }
+      return true
+    })
+    .map((feature) => {
+      const props = feature.properties as Record<string, unknown>
+      const coords = feature.geometry.coordinates as [number, number]
+      
+      // Extract only essential properties
+      const placal = typeof props?.placal === "number" ? props.placal : undefined
+      const plarel = typeof props?.plarel === "number" ? props.plarel : undefined
+      const regpri = typeof props?.regpri === "string" ? props.regpri : ""
+      
+      // Calculate weight (parking count)
+      const weight = Math.max(placal || plarel || 1, 1)
+
+      return {
+        type: "Feature" as const,
+        geometry: {
+          type: "Point" as const,
+          coordinates: coords,
+        },
+        properties: {
+          weight,
+          regpri,
+        },
+      }
+    })
+
+  return {
+    type: "FeatureCollection",
+    features: simplifiedFeatures,
+  }
+}
+
+/**
+ * API route handler for fetching parking data.
+ * Returns simplified GeoJSON with only coordinates and essential properties.
+ * This reduces the 61MB file to approximately 5-10MB by removing unnecessary data.
+ * 
+ * @returns NextResponse with simplified parking data or error
  */
 export async function GET() {
   try {
     const geoJsonData = await loadParkingData()
+    
+    // Simplify the data to only include essential properties
+    const simplifiedData = simplifyParkingData(geoJsonData)
 
-    return NextResponse.json(geoJsonData, {
+    return NextResponse.json(simplifiedData, {
       headers: {
         // Cache for 1 hour, allow stale content for 24 hours
         "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",

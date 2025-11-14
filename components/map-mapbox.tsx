@@ -203,9 +203,14 @@ function calculateStatistics(
 
   /**
    * Helper function to count parking slots in a feature.
-   * Uses placal or plarel property, defaults to 1 if not available.
+   * Uses weight property (from simplified data) or placal/plarel (fallback for compatibility).
    */
-  const countSlots = (props: ParkingFeatureProperties): number => {
+  const countSlots = (props: ParkingFeatureProperties & { weight?: number }): number => {
+    // Simplified data format uses 'weight' property
+    if (typeof props?.weight === "number") {
+      return props.weight
+    }
+    // Fallback to placal/plarel for compatibility
     return Math.max(props?.placal || props?.plarel || 1, 1)
   }
 
@@ -354,11 +359,12 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
   /**
    * Fetches parking data from API on component mount.
    * Uses localStorage caching to improve performance on subsequent loads.
-   * Processes and validates GeoJSON features before displaying.
+   * The API now returns simplified data (only coordinates + essential properties),
+   * which dramatically reduces file size from 61MB to ~5-10MB.
    */
   useEffect(() => {
     const CACHE_KEY = "parking-data-cache"
-    const CACHE_VERSION = "2.2" // Increment to invalidate cache (simplified loading)
+    const CACHE_VERSION = "2.4" // Increment to invalidate cache (simplified data format)
 
     const fetchParkingData = async () => {
       try {
@@ -383,62 +389,38 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
 
         setLoadingParking(true)
 
-        // Fetch all data at once
+        // Fetch simplified data (only coordinates + essential properties)
         const response = await fetch(`/api/parking`)
         if (!response.ok) {
           throw new Error(`Failed to fetch parking data: ${response.status}`)
         }
 
         const geoJsonData = await response.json() as GeoJSON.FeatureCollection
-        const allFeatures = geoJsonData.features || []
+        
+        // Data is already simplified by the API, just validate it
+        const validatedFeatures = (geoJsonData.features || []).filter((feature: GeoJSON.Feature) => {
+          // Validate coordinates
+          if (!feature.geometry || feature.geometry.type !== "Point") {
+            return false
+          }
+          const coords = feature.geometry.coordinates
+          if (!coords || coords.length < 2) {
+            return false
+          }
+          const [lon, lat] = coords as [number, number]
+          if (typeof lon !== "number" || typeof lat !== "number" || isNaN(lon) || isNaN(lat)) {
+            return false
+          }
+          // Ensure feature has required properties
+          if (!feature.properties || typeof feature.properties.weight !== "number") {
+            return false
+          }
+          return true
+        })
 
-        // Process GeoJSON features - ensure they have required properties for heatmap
-        const processedFeatures = allFeatures
-          .filter((feature: GeoJSON.Feature) => {
-            // Filter out features without geometry or coordinates
-            if (!feature.geometry || feature.geometry.type !== "Point") {
-              return false
-            }
-            const coords = feature.geometry.coordinates
-            if (!coords || coords.length < 2) {
-              return false
-            }
-            // Validate coordinates are numbers
-            const lon = coords[0]
-            const lat = coords[1]
-            if (typeof lon !== "number" || typeof lat !== "number") {
-              return false
-            }
-            if (isNaN(lon) || isNaN(lat)) {
-              return false
-            }
-            // Ensure feature has properties
-            if (!feature.properties) {
-              return false
-            }
-            return true
-          })
-          .map((feature: GeoJSON.Feature) => {
-            const props = feature.properties as ParkingFeatureProperties
-            // Calculate weight from placal or plarel (parking count)
-            const weight = Math.max(props?.placal || props?.plarel || 1, 1)
-            const regpri = props?.regpri || ""
-            
-            // Ensure properties have weight and regpri for filtering/display
-            return {
-              ...feature,
-              properties: {
-                ...props,
-                weight: weight,
-                regpri: regpri,
-              },
-            }
-          })
-
-        // Create final FeatureCollection
         const finalData: GeoJSON.FeatureCollection = {
           type: "FeatureCollection",
-          features: processedFeatures,
+          features: validatedFeatures,
         }
 
         // Set all data at once (no intermediate updates to prevent flickering)
