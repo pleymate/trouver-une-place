@@ -11,28 +11,46 @@ import type { GeoJSON } from "geojson"
 import { useLanguage } from "@/components/language-provider"
 import { translations } from "@/lib/translations"
 
-// Paris coordinates
+/**
+ * Default map center coordinates (Paris city center)
+ */
 const PARIS_CENTER = {
   longitude: 2.3522,
   latitude: 48.8566,
 }
-const DEFAULT_ZOOM = 13
-const ADDRESS_ZOOM = 16 // More zoomed in when selecting an address
 
-// Free map style URLs using OpenMapTiles
-// These are free alternatives that work with MapLibre
+/**
+ * Default zoom level when map first loads
+ */
+const DEFAULT_ZOOM = 13
+
+/**
+ * Zoom level when user selects an address (more zoomed in for better visibility)
+ */
+const ADDRESS_ZOOM = 16
+
+/**
+ * Map style URLs for light and dark themes.
+ * Uses free CartoDB basemaps compatible with MapLibre GL.
+ */
 const MAP_STYLES = {
   light: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
   dark: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
 }
 
-// Filter parking data based on enabled filters
+/**
+ * Filters parking data based on enabled filter categories.
+ * Excludes LOCATION and AUTOCAR parking types.
+ * 
+ * @param data - GeoJSON FeatureCollection containing parking data
+ * @param filters - Array of enabled filter strings (e.g., ["car", "LIVRAISON"])
+ * @returns Filtered GeoJSON FeatureCollection
+ */
 function filterParkingData(
   data: GeoJSON.FeatureCollection,
   filters: string[]
 ): GeoJSON.FeatureCollection {
   if (!data || !data.features) {
-    console.log("[DEBUG] filterParkingData: No data or features")
     return { type: "FeatureCollection", features: [] }
   }
 
@@ -43,31 +61,19 @@ function filterParkingData(
   const hasHandicapFilter = filters.includes("HANDICAP")
   const hasPayantMixteFilter = filters.includes("PAYANT MIXTE")
 
-  console.log("[DEBUG] filterParkingData: Active filters", {
-    hasCarFilter,
-    hasTwoRouesFilter,
-    hasLivraisonFilter,
-    hasElectriqueFilter,
-    hasHandicapFilter,
-    hasPayantMixteFilter,
-    inputFeatureCount: data.features.length,
-  })
-
   // If no filters are enabled, show nothing
   if (!hasCarFilter && !hasTwoRouesFilter && !hasLivraisonFilter && !hasElectriqueFilter && !hasHandicapFilter && !hasPayantMixteFilter) {
-    console.log("[DEBUG] filterParkingData: No filters enabled")
     return { type: "FeatureCollection", features: [] }
   }
 
   const filteredFeatures = data.features.filter((feature) => {
     if (!feature.properties) {
-      console.log("[DEBUG] filterParkingData: Feature without properties", feature)
       return false
     }
 
     const regpri = (feature.properties.regpri as string) || ""
     
-    // Always exclude LOCATION, AUTOCAR
+    // Always exclude LOCATION and AUTOCAR parking types
     if (regpri.includes("LOCATION") || regpri.includes("AUTOCAR")) {
       return false
     }
@@ -105,38 +111,40 @@ function filterParkingData(
     return matches
   })
 
-  console.log("[DEBUG] filterParkingData: Filtered", {
-    inputCount: data.features.length,
-    outputCount: filteredFeatures.length,
-    sampleRegpri: filteredFeatures[0]?.properties?.regpri,
-  })
-
   return {
     type: "FeatureCollection",
     features: filteredFeatures,
   }
 }
 
-// GeoJSON feature properties type
+/**
+ * Properties structure for parking GeoJSON features
+ */
 interface ParkingFeatureProperties {
-  placal?: number
-  plarel?: number
-  regpri?: string
+  placal?: number // Number of parking spaces
+  plarel?: number // Alternative parking space count
+  regpri?: string // Parking regulation type (e.g., "LIVRAISON", "ELECTRIQUE")
   [key: string]: unknown
 }
 
+/**
+ * Statistics about parking spots displayed on the map
+ */
 export interface ParkingStatistics {
-  total: number
-  selected: number
-  visible: number
-  free: number
-  livraison: number
-  deuxRoues: number
-  electrique: number
-  handicap: number
-  payantMixte: number
+  total: number // Total parking spots in dataset
+  selected: number // Parking spots matching current filters
+  visible: number // Selected spots currently visible in viewport
+  free: number // Free parking spots
+  livraison: number // Delivery parking spots
+  deuxRoues: number // Motorcycle parking spots
+  electrique: number // Electric vehicle parking spots
+  handicap: number // Handicap parking spots
+  payantMixte: number // Paid mixed parking spots
 }
 
+/**
+ * Map viewport bounds (north, south, east, west coordinates)
+ */
 interface MapBounds {
   north: number
   south: number
@@ -144,7 +152,14 @@ interface MapBounds {
   west: number
 }
 
-// Check if a point is within bounds
+/**
+ * Checks if a geographic point is within the specified map bounds.
+ * 
+ * @param longitude - Point longitude
+ * @param latitude - Point latitude
+ * @param bounds - Map viewport bounds (null means all points are visible)
+ * @returns True if point is within bounds
+ */
 function isPointInBounds(
   longitude: number,
   latitude: number,
@@ -160,7 +175,15 @@ function isPointInBounds(
   )
 }
 
-// Calculate parking statistics from features
+/**
+ * Calculates parking statistics from GeoJSON features.
+ * Counts total spots, filtered spots, visible spots, and spots by category.
+ * 
+ * @param allData - Complete parking dataset (for total counts)
+ * @param filteredData - Filtered parking dataset (for selected counts)
+ * @param bounds - Current map viewport bounds (for visible counts)
+ * @returns ParkingStatistics object with all calculated counts
+ */
 function calculateStatistics(
   allData: GeoJSON.FeatureCollection | null,
   filteredData: GeoJSON.FeatureCollection | null,
@@ -178,7 +201,10 @@ function calculateStatistics(
     payantMixte: 0,
   }
 
-  // Helper function to count slots in a feature
+  /**
+   * Helper function to count parking slots in a feature.
+   * Uses placal or plarel property, defaults to 1 if not available.
+   */
   const countSlots = (props: ParkingFeatureProperties): number => {
     return Math.max(props?.placal || props?.plarel || 1, 1)
   }
@@ -240,21 +266,35 @@ function calculateStatistics(
   return stats
 }
 
+/**
+ * Props for MapMapbox component
+ */
 interface MapMapboxProps {
-  center?: { longitude: number; latitude: number } | null
-  recenterKey?: number
-  enabledFilters?: string[]
-  onStatisticsChange?: (stats: ParkingStatistics) => void
+  center?: { longitude: number; latitude: number } | null // Coordinates to center map on
+  recenterKey?: number // Key to force map recentering (incremented when address selected)
+  enabledFilters?: string[] // Array of enabled parking type filters
+  onStatisticsChange?: (stats: ParkingStatistics) => void // Callback when statistics change
 }
 
-// Parking structure properties type
+/**
+ * Properties structure for parking structure GeoJSON features (underground/covered parking)
+ */
 interface ParkingStructureProperties {
-  nom?: string
-  nb_places?: number
-  adress_geo_entrees?: string[]
+  nom?: string // Structure name
+  nb_places?: number // Total number of parking spaces
+  adress_geo_entrees?: string[] // Entry addresses
   [key: string]: unknown
 }
 
+/**
+ * Main map component that displays parking data as a heatmap.
+ * Supports filtering by parking type, address search, and theme switching.
+ * 
+ * @param center - Optional coordinates to center the map on
+ * @param recenterKey - Key to force map recentering (incremented when address is selected)
+ * @param enabledFilters - Array of enabled parking type filters
+ * @param onStatisticsChange - Callback when parking statistics change
+ */
 export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRAISON"], onStatisticsChange }: MapMapboxProps) {
   const { theme, resolvedTheme } = useTheme()
   const { language } = useLanguage()
@@ -268,27 +308,25 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
   const [mapBounds, setMapBounds] = useState<MapBounds | null>(null)
   const mapRef = useRef<MapRef>(null)
 
-  // Determine the actual theme (handles system theme)
+  // Determine the actual theme (handles system theme preference)
   const currentTheme = resolvedTheme || theme || "dark"
   const mapStyle = currentTheme === "dark" ? MAP_STYLES.dark : MAP_STYLES.light
 
-  // Apply filters when enabledFilters or allParkingData changes
+  /**
+   * Applies parking filters when enabledFilters or allParkingData changes.
+   * Updates the displayed parking data based on active filters.
+   */
   useEffect(() => {
     if (allParkingData) {
-      console.log("[DEBUG] Filtering data:", {
-        totalFeatures: allParkingData.features?.length || 0,
-        enabledFilters,
-      })
       const filteredData = filterParkingData(allParkingData, enabledFilters)
-      console.log("[DEBUG] Filtered result:", {
-        filteredFeatures: filteredData.features?.length || 0,
-        sampleFeature: filteredData.features?.[0],
-      })
       setParkingData(filteredData)
     }
   }, [enabledFilters, allParkingData])
 
-  // Update bounds when map moves
+  /**
+   * Updates map bounds when the map is moved or zoomed.
+   * Used to calculate visible parking spots for statistics.
+   */
   const handleMapMoveEnd = useCallback(() => {
     if (mapRef.current) {
       const map = mapRef.current.getMap()
@@ -302,7 +340,10 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
     }
   }, [])
 
-  // Calculate and notify statistics when data or bounds changes
+  /**
+   * Calculates and updates parking statistics when data or map bounds change.
+   * Notifies parent component via onStatisticsChange callback.
+   */
   useEffect(() => {
     if (onStatisticsChange) {
       const stats = calculateStatistics(allParkingData, parkingData, mapBounds)
@@ -310,19 +351,23 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
     }
   }, [allParkingData, parkingData, mapBounds, onStatisticsChange])
 
-  // Fetch parking data from GeoJSON file - load all at once
+  /**
+   * Fetches parking data from API on component mount.
+   * Uses localStorage caching to improve performance on subsequent loads.
+   * Processes and validates GeoJSON features before displaying.
+   */
   useEffect(() => {
     const CACHE_KEY = "parking-data-cache"
     const CACHE_VERSION = "2.2" // Increment to invalidate cache (simplified loading)
 
     const fetchParkingData = async () => {
       try {
-        // Check for cached data first
+        // Check for cached data first to improve load performance
         const cachedDataStr = localStorage.getItem(CACHE_KEY)
         if (cachedDataStr) {
           try {
             const cached = JSON.parse(cachedDataStr)
-            // Check cache version
+            // Check cache version to ensure compatibility
             if (cached.version === CACHE_VERSION && cached.data) {
               setAllParkingData(cached.data)
               // Apply initial filter
@@ -332,8 +377,7 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
               return // Use cached data, skip fetching
             }
           } catch {
-            // Invalid cache, continue to fetch
-            console.warn("Invalid cache data, fetching fresh data")
+            // Invalid cache, continue to fetch fresh data
           }
         }
 
@@ -397,17 +441,13 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
           features: processedFeatures,
         }
 
-        console.log("[DEBUG] Data loaded:", {
-          totalFeatures: finalData.features.length,
-        })
-
         // Set all data at once (no intermediate updates to prevent flickering)
         setAllParkingData(finalData)
         // Apply filter to final data
         const filteredFinal = filterParkingData(finalData, enabledFilters)
         setParkingData(filteredFinal)
 
-        // Cache the processed data
+        // Cache the processed data for faster subsequent loads
         try {
           localStorage.setItem(
             CACHE_KEY,
@@ -418,7 +458,8 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
             })
           )
         } catch (e) {
-          console.warn("Failed to cache parking data:", e)
+          // Silently fail if localStorage is unavailable (e.g., private browsing)
+          // The app will still work, just without caching
         }
       } catch (error) {
         console.error("Error fetching parking data:", error)
@@ -437,7 +478,10 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mounted])
 
-  // Fetch parking structures data
+  /**
+   * Fetches parking structures (underground/covered parking) data from API.
+   * Loads on component mount and displays as markers on the map.
+   */
   useEffect(() => {
     const fetchParkingStructures = async () => {
       try {
@@ -458,22 +502,32 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
     }
   }, [mounted])
 
+  /**
+   * Sets mounted state asynchronously to avoid cascading renders.
+   * Ensures component is ready before rendering map.
+   */
   useEffect(() => {
-    // Schedule state update asynchronously to avoid cascading renders
     const timer = setTimeout(() => {
       setMounted(true)
     }, 0)
     return () => clearTimeout(timer)
   }, [])
 
-  // Update map style when theme changes
+  /**
+   * Updates map style when theme changes (light/dark mode).
+   * Only updates if map is mounted and ref is available.
+   */
   useEffect(() => {
     if (mapRef.current && mounted) {
       mapRef.current.getMap().setStyle(mapStyle)
     }
   }, [mapStyle, mounted])
 
-  // Center map when center prop changes
+  /**
+   * Centers map on selected address when center prop changes.
+   * Uses flyTo animation for smooth transition.
+   * Updates bounds after animation completes for accurate statistics.
+   */
   useEffect(() => {
     if (mapRef.current && center && mounted) {
       mapRef.current.flyTo({
@@ -488,10 +542,11 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
     }
   }, [center, recenterKey, mounted, handleMapMoveEnd])
 
+  // Show loading state until component is mounted
   if (!mounted) {
     return (
       <div className="flex-1 bg-muted flex items-center justify-center">
-        <div className="text-muted-foreground">Chargement de la carte...</div>
+        <div className="text-muted-foreground">{t.map.loading}</div>
       </div>
     )
   }
@@ -513,15 +568,8 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
           handleMapMoveEnd()
         }}
       >
-        {/* Parking heatmap layer */}
-        {parkingData && parkingData.features && parkingData.features.length > 0 && (() => {
-          console.log("[DEBUG] Rendering heatmap:", {
-            featureCount: parkingData.features.length,
-            hasData: !!parkingData,
-            sampleFeature: parkingData.features[0],
-            dataType: parkingData.type,
-          })
-          return (
+        {/* Parking heatmap layer - visualizes parking density */}
+        {parkingData && parkingData.features && parkingData.features.length > 0 && (
           <Source 
             id="parking-heatmap" 
             type="geojson" 
@@ -611,8 +659,7 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
               }}
             />
           </Source>
-          )
-        })()}
+        )}
 
         {/* Parking structures markers */}
         {parkingStructures?.features?.map((feature, index) => {

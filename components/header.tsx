@@ -8,6 +8,10 @@ import { useLanguage } from "@/components/language-provider"
 import { translations } from "@/lib/translations"
 import type { Language } from "@/lib/translations"
 
+/**
+ * Language selector dropdown component.
+ * Allows users to switch between supported languages (FR, EN, ZH, RU, ES, PT).
+ */
 function LanguageSelector() {
   const { language, setLanguage } = useLanguage()
 
@@ -42,14 +46,20 @@ function LanguageSelector() {
   )
 }
 
+/**
+ * Site header component with logo, title, language selector, and theme toggle.
+ * Handles hydration properly to avoid SSR/client mismatch with next-themes.
+ */
 export function Header() {
   const { theme, setTheme } = useTheme()
   const { language } = useLanguage()
   const [mounted, setMounted] = useState(false)
   const t = translations[language]
 
-  // Avoid hydration mismatch with next-themes
-  // Using startTransition to mark this as a non-urgent update
+  /**
+   * Avoids hydration mismatch with next-themes.
+   * Uses startTransition to mark this as a non-urgent update.
+   */
   useEffect(() => {
     startTransition(() => {
       setMounted(true)

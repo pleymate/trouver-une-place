@@ -2,6 +2,9 @@ import { Header } from "@/components/header";
 import { MapContainerComponent } from "@/components/map-container";
 import type { Metadata } from "next";
 
+/**
+ * Page metadata for SEO and social sharing
+ */
 export const metadata: Metadata = {
   title: "Find Parking in Paris - Interactive Parking Map",
   description: "Use our interactive map to find free and paid parking spots in Paris. Filter by category (free, paid, electric, handicap, delivery, motorcycle) and maximize your chances of finding a parking spot quickly.",
@@ -34,6 +37,10 @@ export const metadata: Metadata = {
   },
 };
 
+/**
+ * Home page component - main entry point of the application.
+ * Displays the header and interactive parking map.
+ */
 export default function Home() {
   return (
     <div className="flex min-h-screen flex-col bg-background">

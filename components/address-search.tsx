@@ -7,6 +7,9 @@ import { Search } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
 import { translations } from "@/lib/translations"
 
+/**
+ * Geocoding feature structure from Photon API
+ */
 interface GeocodingFeature {
   id: string
   place_name: string
@@ -17,14 +20,20 @@ interface GeocodingFeature {
   }
 }
 
-interface GeocodingResponse {
-  features: GeocodingFeature[]
-}
-
+/**
+ * Props for AddressSearch component
+ */
 interface AddressSearchProps {
   onAddressSelect: (coordinates: { longitude: number; latitude: number } | null) => void
 }
 
+/**
+ * Address search component with autocomplete suggestions.
+ * Uses Photon geocoding API to search for addresses within Paris city limits.
+ * Supports keyboard navigation and debounced search queries.
+ * 
+ * @param onAddressSelect - Callback when an address is selected
+ */
 export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
   const { language } = useLanguage()
   const t = translations[language]
@@ -36,10 +45,18 @@ export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
   const [selectedCoordinates, setSelectedCoordinates] = useState<{ longitude: number; latitude: number } | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
-  const isSelectingRef = useRef(false) // Track when we're selecting an address to prevent refetch
-  const abortControllerRef = useRef<AbortController | null>(null) // For canceling previous requests
+  // Track when we're selecting an address to prevent refetch during selection
+  const isSelectingRef = useRef(false)
+  // For canceling previous geocoding requests
+  const abortControllerRef = useRef<AbortController | null>(null)
 
-  // Format address to be concise and readable
+  /**
+   * Formats address properties into a concise, readable string.
+   * Prioritizes street name and number, then city/district, then postcode.
+   * 
+   * @param properties - Address properties from geocoding API
+   * @returns Formatted address string
+   */
   const formatAddress = (properties: any): string => {
     const parts: string[] = []
     
@@ -84,15 +101,18 @@ export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
     return parts.join(', ')
   }
 
-  // Fetch suggestions from Photon (Komoot) - faster and more concise than Nominatim
-  // Free geocoding service with no strict rate limits
+  /**
+   * Fetches address suggestions from Photon geocoding API.
+   * Uses debouncing (250ms) and request cancellation to optimize performance.
+   * Strictly limited to Paris city limits (not suburbs).
+   */
   useEffect(() => {
     // Don't fetch if we're currently selecting an address
     if (isSelectingRef.current) {
       return
     }
 
-    // Don't fetch if query is empty or too short
+    // Don't fetch if query is empty or too short (minimum 2 characters)
     if (!query.trim() || query.trim().length < 2) {
       setSuggestions([])
       setIsOpen(false)
@@ -110,7 +130,7 @@ export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
       abortControllerRef.current = abortController
 
       try {
-        // Using Photon API - faster than Nominatim, better formatted results
+        // Using Photon API - free geocoding service, faster than Nominatim
         // Strictly limited to Paris city limits only (not suburbs)
         // bbox format: minLon,minLat,maxLon,maxLat (Paris city bounds)
         const response = await fetch(
@@ -209,7 +229,10 @@ export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
     }
   }, [query])
 
-  // Handle keyboard navigation
+  /**
+   * Handles keyboard navigation in the address suggestions dropdown.
+   * Supports arrow keys for navigation and Enter/Escape for selection/closing.
+   */
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (!isOpen || suggestions.length === 0) return
 
@@ -233,6 +256,10 @@ export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
     }
   }
 
+  /**
+   * Handles address selection from suggestions.
+   * Updates state and calls the onAddressSelect callback.
+   */
   const handleSelect = (feature: GeocodingFeature) => {
     const coordinates = {
       longitude: feature.center[0],
@@ -257,6 +284,9 @@ export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
     }, 100)
   }
 
+  /**
+   * Clears the selected address and resets the search input.
+   */
   const handleClear = () => {
     isSelectingRef.current = false // Reset flag when clearing
     setQuery("")
@@ -271,6 +301,9 @@ export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
     }
   }
 
+  /**
+   * Recenters the map on the currently selected address.
+   */
   const handleRecenter = () => {
     if (selectedCoordinates) {
       // Create a new object to ensure React detects the change
@@ -281,7 +314,9 @@ export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
     }
   }
 
-  // Close dropdown when clicking outside
+  /**
+   * Closes the dropdown when clicking outside the component.
+   */
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (

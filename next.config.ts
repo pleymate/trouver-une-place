@@ -1,17 +1,24 @@
 import type { NextConfig } from "next";
 
+/**
+ * Next.js configuration
+ * Optimizes performance, security, and SEO
+ */
 const nextConfig: NextConfig = {
-  // Enable compression for better performance
+  // Enable gzip compression for better performance
   compress: true,
   
-  // Optimize images
+  // Image optimization settings
   images: {
     formats: ['image/avif', 'image/webp'],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
   },
   
-  // Headers for SEO and security
+  /**
+   * Security and SEO headers
+   * Protects against common web vulnerabilities
+   */
   async headers() {
     return [
       {
@@ -38,7 +45,10 @@ const nextConfig: NextConfig = {
     ];
   },
   
-  // Redirects for SEO (if needed)
+  /**
+   * URL redirects for SEO purposes
+   * Currently empty, but can be used for URL migrations
+   */
   async redirects() {
     return [];
   },

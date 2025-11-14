@@ -11,7 +11,10 @@ import type { ParkingStatistics } from "@/components/map-mapbox"
 import { useLanguage } from "@/components/language-provider"
 import { translations } from "@/lib/translations"
 
-// Loading component that can use language context
+/**
+ * Loading component displayed while the map is being loaded.
+ * Uses language context to display localized loading message.
+ */
 function MapLoading() {
   const { language } = useLanguage()
   const t = translations[language]
@@ -22,7 +25,10 @@ function MapLoading() {
   )
 }
 
-// Dynamically import the map component with SSR disabled
+/**
+ * Dynamically imports the map component with SSR disabled.
+ * This is necessary because MapLibre GL requires browser APIs.
+ */
 const DynamicMap = dynamic(
   () => import("./map-mapbox").then((mod) => mod.MapMapbox),
   {
@@ -31,6 +37,17 @@ const DynamicMap = dynamic(
   }
 )
 
+/**
+ * Main container component for the parking map interface.
+ * Manages filters, address search, statistics, and responsive sidebar.
+ * 
+ * Features:
+ * - Address search with geocoding
+ * - Parking type filters (car, motorcycle, delivery, electric, handicap, paid)
+ * - Real-time statistics display
+ * - Responsive sidebar (mobile/desktop)
+ * - Dataset date display
+ */
 export function MapContainerComponent() {
   const { language } = useLanguage()
   const t = translations[language]
@@ -43,7 +60,10 @@ export function MapContainerComponent() {
   const [isMobile, setIsMobile] = useState(false)
   const [datasetDate, setDatasetDate] = useState<string | null>(null)
 
-  // Check if we're on mobile/tablet
+  /**
+   * Detects if the user is on a mobile/tablet device.
+   * Closes sidebar automatically when resizing to desktop.
+   */
   useEffect(() => {
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 1024) // lg breakpoint
@@ -58,7 +78,10 @@ export function MapContainerComponent() {
     return () => window.removeEventListener('resize', checkMobile)
   }, [])
 
-  // Close sidebar when clicking outside on mobile and prevent body scroll
+  /**
+   * Handles sidebar behavior on mobile devices.
+   * Prevents body scroll when sidebar is open and closes sidebar when clicking outside.
+   */
   useEffect(() => {
     if (sidebarOpen && isMobile) {
       // Prevent body scroll when sidebar is open
@@ -80,7 +103,10 @@ export function MapContainerComponent() {
     }
   }, [sidebarOpen, isMobile])
 
-  // Fetch dataset date
+  /**
+   * Fetches the dataset modification date from the API.
+   * Displays when the parking data was last updated.
+   */
   useEffect(() => {
     const fetchDatasetDate = async () => {
       try {
@@ -98,6 +124,10 @@ export function MapContainerComponent() {
     fetchDatasetDate()
   }, [])
 
+  /**
+   * Handles address selection from the address search component.
+   * Updates map center and forces recentering by incrementing the key.
+   */
   const handleAddressSelect = (coordinates: { longitude: number; latitude: number } | null) => {
     setCenter(coordinates)
     // Increment key to force update even if coordinates are the same
@@ -106,6 +136,10 @@ export function MapContainerComponent() {
     }
   }
 
+  /**
+   * Toggles a parking filter on/off.
+   * Special handling for "2 roues" filter which is exclusive (only one filter at a time).
+   */
   const toggleFilter = (filter: string) => {
     setEnabledFilters((prev) => {
       // Special handling for "2 roues" - it should be exclusive
