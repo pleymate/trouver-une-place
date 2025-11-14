@@ -15,7 +15,7 @@ const nextConfig: NextConfig = {
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
   },
   
-  // Configure webpack to handle .geojson files as JSON
+  // Configure webpack to handle .geojson files as JSON (for non-Turbopack builds)
   webpack: (config) => {
     config.module.rules.push({
       test: /\.geojson$/,
@@ -23,6 +23,10 @@ const nextConfig: NextConfig = {
     });
     return config;
   },
+  
+  // Turbopack configuration (Next.js 16 uses Turbopack by default)
+  // Empty config to silence warning - JSON files are handled automatically
+  turbopack: {},
   
   /**
    * Security and SEO headers

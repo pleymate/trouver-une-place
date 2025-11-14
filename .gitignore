@@ -45,5 +45,5 @@ data/*.backup
 data/*.geojson
 # Allow simplified GeoJSON files in public/data folder
 !public/data/*.geojson
-# Allow GeoJSON files in lib/data folder (for build-time imports)
-!lib/data/*.geojson
+# Allow JSON data files in lib/data folder (for build-time imports)
+!lib/data/*.json

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server"
 import type { GeoJSON } from "geojson"
 // Import data at build time - this is more efficient and works in Edge Runtime
-import parkingStructuresDataRaw from "@/lib/data/stationnement-en-ouvrage.geojson"
+import parkingStructuresDataRaw from "@/lib/data/stationnement-en-ouvrage.json"
 
 // Edge Runtime is required for Cloudflare Pages
 export const runtime = 'edge'
