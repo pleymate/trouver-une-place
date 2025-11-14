@@ -44,9 +44,8 @@ The map automatically uses the dark or light style based on your website's theme
 In Cloudflare Pages, configure:
 
 - **Framework preset**: `Next.js`
-- **Build command**: `npm install --legacy-peer-deps && npm run build && npm run pages:build`
+- **Build command**: `npm install --legacy-peer-deps && npm run pages:build`
 - **Build output directory**: `.vercel/output/static`
-- **Node.js version**: `20` (or latest LTS)
 
 **Note**: The `--legacy-peer-deps` flag is needed for Next.js 16 compatibility with `@cloudflare/next-on-pages`.
 
