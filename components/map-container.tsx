@@ -89,10 +89,23 @@ export function MapContainerComponent() {
 
   const toggleFilter = (filter: string) => {
     setEnabledFilters((prev) => {
-      if (prev.includes(filter)) {
-        return prev.filter((f) => f !== filter)
+      // Special handling for "2 roues" - it should be exclusive
+      if (filter === "2 roues") {
+        // If "2 roues" is already selected, deselect it
+        if (prev.includes("2 roues")) {
+          return prev.filter((f) => f !== "2 roues")
+        } else {
+          // If selecting "2 roues", deselect everything else
+          return ["2 roues"]
+        }
       } else {
-        return [...prev, filter]
+        // If selecting any other filter while "2 roues" is active, deselect "2 roues" first
+        const withoutTwoRoues = prev.filter((f) => f !== "2 roues")
+        if (withoutTwoRoues.includes(filter)) {
+          return withoutTwoRoues.filter((f) => f !== filter)
+        } else {
+          return [...withoutTwoRoues, filter]
+        }
       }
     })
   }
