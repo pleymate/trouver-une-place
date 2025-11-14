@@ -110,13 +110,14 @@ export function MapContainerComponent() {
 
 
   /**
-   * Fetches the dataset modification date from the API.
-   * Displays when the parking data was last updated.
+   * Fetches the dataset modification date from static file.
+   * Displays when the parking data was last updated (build date).
    */
   useEffect(() => {
     const fetchDatasetDate = async () => {
       try {
-        const response = await fetch('/api/parking/metadata')
+        // Fetch from static file (generated at build time)
+        const response = await fetch('/data/metadata.json')
         if (response.ok) {
           const data = await response.json()
           if (data.date) {

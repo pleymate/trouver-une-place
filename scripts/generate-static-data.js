@@ -130,6 +130,17 @@ function main() {
     process.exit(1);
   }
 
+  // Generate metadata file with build date
+  const metadataPath = path.join(PUBLIC_DATA_DIR, 'metadata.json');
+  const metadata = {
+    date: new Date().toISOString().split('T')[0],
+    buildDate: new Date().toISOString(),
+  };
+  fs.writeFileSync(metadataPath, JSON.stringify(metadata, null, 2), 'utf8');
+  console.log('Generated metadata.json');
+  console.log(`  Dataset date: ${metadata.date}`);
+  console.log(`  Saved to: ${metadataPath}\n`);
+
   console.log('Static data generation complete!');
   console.log('Files are ready to be served as static assets.\n');
 }
