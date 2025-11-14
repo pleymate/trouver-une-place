@@ -1,9 +1,9 @@
+/* Import Google Fonts via CSS to avoid Turbopack issues with @cloudflare/next-on-pages */
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&display=swap');
+
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "maplibre-gl/dist/maplibre-gl.css";
-
-/* Import Google Fonts via CSS to avoid Turbopack issues with @cloudflare/next-on-pages */
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&display=swap');
 
 @custom-variant dark (&:is(.dark *));
 

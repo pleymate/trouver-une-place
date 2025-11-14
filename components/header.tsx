@@ -2,11 +2,12 @@
 
 import { useTheme } from "next-themes"
 import { Button } from "@/components/ui/button"
-import { FiSun, FiMoon } from "react-icons/fi"
-import { useState, useEffect, startTransition } from "react"
+import { FiSun, FiMoon, FiChevronDown } from "react-icons/fi"
+import { useState, useEffect, startTransition, useRef } from "react"
 import { useLanguage } from "@/components/language-provider"
 import { translations } from "@/lib/translations"
 import type { Language } from "@/lib/translations"
+import Link from "next/link"
 
 /**
  * Language selector dropdown component.
@@ -14,6 +15,8 @@ import type { Language } from "@/lib/translations"
  */
 function LanguageSelector() {
   const { language, setLanguage } = useLanguage()
+  const [isOpen, setIsOpen] = useState(false)
+  const dropdownRef = useRef<HTMLDivElement>(null)
 
   const languages: Array<{ code: Language; label: string }> = [
     { code: "fr", label: "FR" },
@@ -24,25 +27,62 @@ function LanguageSelector() {
     { code: "pt", label: "PT" },
   ]
 
+  const currentLanguage = languages.find(lang => lang.code === language) || languages[0]
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false)
+      }
+    }
+
+    if (isOpen) {
+      document.addEventListener('mousedown', handleClickOutside)
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [isOpen])
+
+  const handleLanguageSelect = (langCode: Language) => {
+    setLanguage(langCode)
+    setIsOpen(false)
+  }
+
   return (
-    <select
-      value={language}
-      onChange={(e) => setLanguage(e.target.value as Language)}
-      className="h-8 px-2 md:h-10 md:px-3 flex-shrink-0 text-xs md:text-sm bg-transparent border border-border rounded-md hover:bg-accent focus:outline-none focus:ring-2 focus:ring-ring cursor-pointer appearance-none pr-6 md:pr-8"
-      aria-label="Select language"
-      style={{
-        backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23999' d='M6 9L1 4h10z'/%3E%3C/svg%3E")`,
-        backgroundRepeat: "no-repeat",
-        backgroundPosition: "right 0.5rem center",
-        backgroundSize: "0.75rem",
-      }}
-    >
-      {languages.map((lang) => (
-        <option key={lang.code} value={lang.code}>
-          {lang.label}
-        </option>
-      ))}
-    </select>
+    <div className="relative" ref={dropdownRef}>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => setIsOpen(!isOpen)}
+        className="h-8 px-2 md:h-10 md:px-3 flex-shrink-0 text-xs md:text-sm gap-1.5 min-w-[60px] md:min-w-[70px]"
+        aria-label="Select language"
+        aria-expanded={isOpen}
+      >
+        <span>{currentLanguage.label}</span>
+        <FiChevronDown className={`h-3 w-3 md:h-4 md:w-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+      </Button>
+      
+      {isOpen && (
+        <div className="absolute right-0 top-full mt-1 z-50 min-w-[60px] md:min-w-[70px] bg-card border border-border rounded-md shadow-lg overflow-hidden">
+          {languages.map((lang) => (
+            <button
+              key={lang.code}
+              onClick={() => handleLanguageSelect(lang.code)}
+              className={`w-full px-3 py-2 text-xs md:text-sm text-left hover:bg-accent transition-colors ${
+                language === lang.code 
+                  ? 'bg-accent font-medium' 
+                  : 'text-foreground'
+              }`}
+            >
+              {lang.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -70,7 +110,7 @@ export function Header() {
     return (
       <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-sm border-b border-border">
         <div className="mx-auto max-w-7xl px-4 md:px-6 py-3 md:py-4 flex items-center justify-between">
-          <div className="flex items-center min-w-0 flex-1">
+          <Link href="/" className="flex items-center min-w-0 flex-1 hover:opacity-80 transition-opacity">
             <div 
               className="h-8 w-8 md:h-10 md:w-10 lg:h-12 lg:w-12 flex-shrink-0 bg-gradient-to-r from-primary via-primary/90 to-primary/70"
               style={{ 
@@ -91,7 +131,7 @@ export function Header() {
                 {t.header.title} <span className="text-sm md:text-xl lg:text-l">{t.header.subtitle}</span>
               </span>
             </h1>
-          </div>
+          </Link>
           <div className="h-8 w-8 md:h-10 md:w-10 flex-shrink-0" />
         </div>
       </header>
