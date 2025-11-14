@@ -23,49 +23,48 @@ async function loadParkingStructuresData(request: Request): Promise<GeoJSON.Feat
   }
 
   try {
-    // Construct URL for static file - use origin from request
+    // In Cloudflare Pages Edge Runtime, self-referencing fetches can fail
+    // Use the actual domain from environment or construct from request headers
     const url = new URL(request.url)
-    const origin = url.origin
     
-    // Fetch from public directory using the origin
-    // In Cloudflare Pages, static files are served from the root
-    const dataUrl = `${origin}/data/stationnement-en-ouvrage.geojson`
+    // Try to get the actual domain from environment variable first
+    // This avoids self-referencing fetch issues in Edge Runtime
+    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 
+                    process.env.CF_PAGES_URL || 
+                    url.origin
     
-    // Try fetching with different cache strategies
-    let response: Response | null = null
-    let lastError: Error | null = null
+    // Construct the data URL - static files are served from root in Cloudflare Pages
+    const dataUrl = `${baseUrl}/data/stationnement-en-ouvrage.geojson`
     
-    // First try with default cache
-    try {
-      response = await fetch(dataUrl, {
-        cache: 'default',
-        headers: {
-          'Accept': 'application/json',
-        },
-      })
-    } catch (err) {
-      lastError = err instanceof Error ? err : new Error(String(err))
-      // Try with no-cache as fallback
+    // Use a fresh fetch with proper headers
+    // Note: In Edge Runtime, we need to avoid self-referencing, so we use the full URL
+    const response = await fetch(dataUrl, {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json',
+        'User-Agent': 'Cloudflare-Pages-Edge-Runtime',
+      },
+      // Use reload to bypass cache issues
+      cache: 'reload',
+    })
+    
+    if (!response.ok) {
+      const status = response.status
+      const statusText = response.statusText
+      let errorText = 'Unknown error'
       try {
-        response = await fetch(dataUrl, {
-          cache: 'no-store',
-          headers: {
-            'Accept': 'application/json',
-          },
-        })
-      } catch (fallbackErr) {
-        throw lastError // Throw original error
+        errorText = await response.text()
+      } catch {
+        // Ignore text read errors
       }
-    }
-    
-    if (!response || !response.ok) {
-      const status = response?.status || 'unknown'
-      const statusText = response?.statusText || 'unknown'
-      const errorText = response ? await response.text().catch(() => 'Unknown error') : 'No response'
-      throw new Error(`Failed to fetch parking structures data: ${status} ${statusText}. Response: ${errorText.substring(0, 200)}`)
+      throw new Error(`Failed to fetch parking structures data: ${status} ${statusText}. URL: ${dataUrl}. Response: ${errorText.substring(0, 200)}`)
     }
     
     const data = await response.json() as GeoJSON.FeatureCollection
+    if (!data || typeof data !== 'object') {
+      throw new Error('Invalid JSON response from parking structures data endpoint')
+    }
+    
     cachedData = data.type === "FeatureCollection" ? data : { type: "FeatureCollection", features: [] }
     return cachedData
   } catch (error) {
