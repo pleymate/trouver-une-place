@@ -1,84 +1,16 @@
 import { NextResponse } from "next/server"
 import type { GeoJSON } from "geojson"
+// Import data at build time - this is more efficient and works in Edge Runtime
+import parkingDataRaw from "@/lib/data/stationnement-voie-publique-emplacements.geojson"
 
 // Edge Runtime is required for Cloudflare Pages
 export const runtime = 'edge'
 
 /**
- * In-memory cache for parsed GeoJSON data
+ * Parking data loaded at build time.
+ * This avoids runtime fetch issues in Edge Runtime and improves performance.
  */
-let cachedData: GeoJSON.FeatureCollection | null = null
-
-/**
- * Loads parking data from public directory using fetch (Edge Runtime compatible).
- * Data is fetched from the public directory and cached in memory.
- * 
- * @param request - The incoming request object to get the base URL
- * @returns Promise resolving to GeoJSON FeatureCollection
- */
-async function loadParkingData(request: Request): Promise<GeoJSON.FeatureCollection> {
-  // Return cached data if available
-  if (cachedData !== null) {
-    return cachedData
-  }
-
-  try {
-    // In Cloudflare Pages Edge Runtime, self-referencing fetches can fail
-    // Use the actual domain from environment or construct from request headers
-    const url = new URL(request.url)
-    
-    // Try to get the actual domain from environment variable first
-    // This avoids self-referencing fetch issues in Edge Runtime
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 
-                    process.env.CF_PAGES_URL || 
-                    url.origin
-    
-    // Construct the data URL - static files are served from root in Cloudflare Pages
-    const dataUrl = `${baseUrl}/data/stationnement-voie-publique-emplacements.geojson`
-    
-    // Use a fresh fetch with proper headers
-    // Note: In Edge Runtime, we need to avoid self-referencing, so we use the full URL
-    const response = await fetch(dataUrl, {
-      method: 'GET',
-      headers: {
-        'Accept': 'application/json',
-        'User-Agent': 'Cloudflare-Pages-Edge-Runtime',
-      },
-      // Use reload to bypass cache issues
-      cache: 'reload',
-    })
-    
-    if (!response.ok) {
-      const status = response.status
-      const statusText = response.statusText
-      let errorText = 'Unknown error'
-      try {
-        errorText = await response.text()
-      } catch {
-        // Ignore text read errors
-      }
-      throw new Error(`Failed to fetch parking data: ${status} ${statusText}. URL: ${dataUrl}. Response: ${errorText.substring(0, 200)}`)
-    }
-    
-    const data = await response.json() as GeoJSON.FeatureCollection
-    if (!data || typeof data !== 'object') {
-      throw new Error('Invalid JSON response from parking data endpoint')
-    }
-    
-    cachedData = data.type === "FeatureCollection" ? data : { type: "FeatureCollection", features: [] }
-    return cachedData
-  } catch (error) {
-    console.error("Error loading parking data:", error)
-    // Log the full error for debugging
-    if (error instanceof Error) {
-      console.error("Error message:", error.message)
-      console.error("Error stack:", error.stack)
-    }
-    // Return empty collection on error to prevent app crash
-    cachedData = { type: "FeatureCollection", features: [] }
-    return cachedData
-  }
-}
+const parkingData: GeoJSON.FeatureCollection = parkingDataRaw as GeoJSON.FeatureCollection
 
 /**
  * Simplifies GeoJSON features to only include essential data:
@@ -155,19 +87,23 @@ function simplifyParkingData(data: GeoJSON.FeatureCollection): GeoJSON.FeatureCo
  * 
  * @returns NextResponse with simplified parking data or error
  */
-export async function GET(request: Request) {
+export async function GET() {
   try {
-    const geoJsonData = await loadParkingData(request)
-    
-    // Check if we got empty data (which indicates a fetch error)
-    if (!geoJsonData.features || geoJsonData.features.length === 0) {
-      console.error("Parking data is empty - fetch may have failed")
-      // Still return the empty collection rather than erroring
-      // This allows the app to continue functioning
+    // Data is already loaded at build time, no fetch needed
+    if (!parkingData || !parkingData.features || parkingData.features.length === 0) {
+      console.error("Parking data is empty or invalid")
+      return NextResponse.json(
+        { type: "FeatureCollection", features: [] },
+        {
+          headers: {
+            "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+          },
+        }
+      )
     }
     
     // Simplify the data to only include essential properties
-    const simplifiedData = simplifyParkingData(geoJsonData)
+    const simplifiedData = simplifyParkingData(parkingData)
 
     return NextResponse.json(simplifiedData, {
       headers: {
