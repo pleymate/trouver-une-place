@@ -1,9 +1,10 @@
 {
   "name": "trouveruneplace",
-  "version": "0.45.0",
+  "version": "0.46.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/generate-static-data.js",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

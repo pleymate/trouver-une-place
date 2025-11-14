@@ -357,9 +357,10 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
   }, [allParkingData, parkingData, mapBounds, onStatisticsChange])
 
   /**
-   * Fetches parking data from API on component mount.
+   * Fetches parking data from static file on component mount.
+   * Data is generated at build time and served as a static asset.
    * Uses localStorage caching to improve performance on subsequent loads.
-   * The API now returns simplified data (only coordinates + essential properties),
+   * The data is simplified (only coordinates + essential properties),
    * which dramatically reduces file size from 61MB to ~5-10MB.
    */
   useEffect(() => {
@@ -389,8 +390,9 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
 
         setLoadingParking(true)
 
-        // Fetch simplified data (only coordinates + essential properties)
-        const response = await fetch(`/api/parking`)
+        // Fetch simplified data from static file (generated at build time)
+        // This is more efficient and works reliably on Cloudflare Pages Edge Runtime
+        const response = await fetch(`/data/parking-simplified.json`)
         if (!response.ok) {
           throw new Error(`Failed to fetch parking data: ${response.status}`)
         }
@@ -471,13 +473,16 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
   }, [mounted])
 
   /**
-   * Fetches parking structures (underground/covered parking) data from API.
+   * Fetches parking structures (underground/covered parking) data from static file.
+   * Data is generated at build time and served as a static asset.
    * Loads on component mount and displays as markers on the map.
    */
   useEffect(() => {
     const fetchParkingStructures = async () => {
       try {
-        const response = await fetch(`/api/parking-structures`)
+        // Fetch from static file (generated at build time)
+        // This is more efficient and works reliably on Cloudflare Pages Edge Runtime
+        const response = await fetch(`/data/parking-structures.json`)
         if (!response.ok) {
           throw new Error(`Failed to fetch parking structures: ${response.status}`)
         }
