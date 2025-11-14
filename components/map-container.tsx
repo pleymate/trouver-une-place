@@ -54,6 +54,9 @@ export function MapContainerComponent() {
         <Card className="border-0 shadow-none h-full rounded-none flex flex-col">
           <CardContent className="flex flex-col flex-1">
             <div className="space-y-4 flex-1">
+              <div className="text-sm text-muted-foreground leading-relaxed pb-2 border-b border-border">
+                Ce site vous permet de rapidement identifier les zones qui proposent le plus grand nombre de places de parking afin de maximiser vos chances de trouver une place rapidement. Bonne chance...
+              </div>
               <AddressSearch onAddressSelect={handleAddressSelect} />
               
               {/* Filter Section */}
