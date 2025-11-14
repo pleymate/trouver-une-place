@@ -4,6 +4,8 @@ import { useState, useEffect, useRef } from "react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Search } from "lucide-react"
+import { useLanguage } from "@/components/language-provider"
+import { translations } from "@/lib/translations"
 
 interface GeocodingFeature {
   id: string
@@ -24,6 +26,8 @@ interface AddressSearchProps {
 }
 
 export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
+  const { language } = useLanguage()
+  const t = translations[language]
   const [query, setQuery] = useState("")
   const [suggestions, setSuggestions] = useState<GeocodingFeature[]>([])
   const [isOpen, setIsOpen] = useState(false)
@@ -164,7 +168,7 @@ export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
         <Input
           ref={inputRef}
           type="text"
-          placeholder="Rechercher une adresse..."
+          placeholder={t.addressSearch.placeholder}
           value={query}
           onChange={(e) => {
             const newValue = e.target.value
@@ -216,7 +220,7 @@ export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
       {selectedAddress && (
         <div className="mt-3 space-y-2">
           <div className="px-1">
-            <p className="text-xs text-muted-foreground mb-1">Adresse sélectionnée</p>
+            <p className="text-xs text-muted-foreground mb-1">{t.addressSearch.selectedAddress}</p>
             <p className="text-sm font-medium text-foreground break-words">{selectedAddress}</p>
           </div>
           <div className="flex items-center gap-2 px-1">
@@ -227,7 +231,7 @@ export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
               onClick={handleRecenter}
               className="h-7 text-xs flex-1"
             >
-              Recentrer
+              {t.addressSearch.recenter}
             </Button>
             <Button
               type="button"
@@ -236,7 +240,7 @@ export function AddressSearch({ onAddressSelect }: AddressSearchProps) {
               onClick={handleClear}
               className="h-7 text-xs flex-1"
             >
-              Effacer
+              {t.addressSearch.clear}
             </Button>
           </div>
         </div>
