@@ -14,7 +14,7 @@ export const translations = {
     },
     map: {
       loading: "Chargement de la carte de stationnement...",
-      description: "Cette carte montre le nombre de places de parking dans chaque zone de Paris, qu'elles soient occupées ou libres. Elle n'affiche PAS les places disponibles en temps réel. Les places peuvent être occupées par d'autres véhicules même si elles apparaissent sur cette carte. Utilisez cette carte pour identifier les zones avec le plus de places de stationnement et maximiser vos chances de trouver une place.",
+      description: "Découvrez les zones de stationnement à Paris avec notre carte interactive. Explorez les emplacements de parking par catégorie (gratuit, payant, électrique, livraison, deux-roues, handicap) et identifiez les quartiers avec le plus de places disponibles. Planifiez votre stationnement à Paris en visualisant la répartition des places de parking dans chaque arrondissement et maximisez vos chances de trouver une place rapidement.",
       filterByCategory: "Filtrer par catégorie",
       car: "Gratuit",
       motorcycle: "Deux-roues",
@@ -137,7 +137,7 @@ export const translations = {
     },
     map: {
       loading: "Loading map...",
-      description: "This map shows the number of parking spaces in each area of Paris, whether occupied or free. It does NOT display real-time available parking spots. Spaces may be occupied by other vehicles even if they appear on this map. Use this map to identify areas with the most parking spaces and maximize your chances of finding a spot.",
+      description: "Discover parking zones in Paris with our interactive map. Explore parking locations by category (free, paid, electric, delivery, two-wheelers, handicap) and identify neighborhoods with the most available spaces. Plan your parking in Paris by visualizing the distribution of parking spaces in each district and maximize your chances of finding a spot quickly.",
       filterByCategory: "Filter by category",
       car: "Free of charge",
       motorcycle: "Motorcycle",
@@ -260,7 +260,7 @@ export const translations = {
     },
     map: {
       loading: "加载地图...",
-      description: "此地图显示巴黎每个区域的停车位数量，无论是否被占用。它不显示实时可用的停车位。即使在地图上显示，停车位也可能被其他车辆占用。使用此地图识别停车位最多的区域，最大化找到停车位的机会。",
+      description: "通过我们的交互式地图探索巴黎的停车区域。按类别（免费、付费、电动、配送、两轮车、残疾人）浏览停车位置，识别可用停车位最多的街区。通过可视化每个区的停车位分布来规划您在巴黎的停车，快速提高找到停车位的机会。",
       filterByCategory: "按类别筛选",
       car: "免费",
       motorcycle: "摩托车",
@@ -335,7 +335,7 @@ export const translations = {
     },
     map: {
       loading: "Загрузка карты...",
-      description: "Эта карта показывает количество парковочных мест в каждом районе Парижа, занятых или свободных. Она НЕ отображает доступные парковочные места в реальном времени. Места могут быть заняты другими транспортными средствами, даже если они отображаются на этой карте. Используйте эту карту для определения районов с наибольшим количеством парковочных мест и максимизации ваших шансов найти место.",
+      description: "Откройте для себя зоны парковки в Париже с помощью нашей интерактивной карты. Исследуйте места парковки по категориям (бесплатные, платные, электрические, доставка, двухколесные, для инвалидов) и определите районы с наибольшим количеством доступных мест. Спланируйте парковку в Париже, визуализируя распределение парковочных мест в каждом округе, и максимизируйте свои шансы быстро найти место.",
       filterByCategory: "Фильтр по категории",
       car: "Бесплатно",
       motorcycle: "Мотоцикл",
@@ -410,7 +410,7 @@ export const translations = {
     },
     map: {
       loading: "Cargando mapa...",
-      description: "Este mapa muestra el número de plazas de aparcamiento en cada zona de París, ocupadas o libres. NO muestra las plazas disponibles en tiempo real. Las plazas pueden estar ocupadas por otros vehículos incluso si aparecen en este mapa. Use este mapa para identificar las zonas con más plazas de aparcamiento y maximizar sus posibilidades de encontrar una plaza.",
+      description: "Descubra las zonas de aparcamiento en París con nuestro mapa interactivo. Explore las ubicaciones de aparcamiento por categoría (gratis, de pago, eléctrico, entrega, dos ruedas, discapacidad) e identifique los barrios con más plazas disponibles. Planifique su aparcamiento en París visualizando la distribución de plazas de aparcamiento en cada distrito y maximice sus posibilidades de encontrar una plaza rápidamente.",
       filterByCategory: "Filtrar por categoría",
       car: "Gratis",
       motorcycle: "Motocicleta",
@@ -485,7 +485,7 @@ export const translations = {
     },
     map: {
       loading: "Carregando mapa...",
-      description: "Este mapa mostra o número de vagas de estacionamento em cada área de Paris, ocupadas ou livres. Ele NÃO exibe vagas disponíveis em tempo real. As vagas podem estar ocupadas por outros veículos mesmo que apareçam neste mapa. Use este mapa para identificar áreas com mais vagas de estacionamento e maximizar suas chances de encontrar uma vaga.",
+      description: "Descubra as zonas de estacionamento em Paris com nosso mapa interativo. Explore os locais de estacionamento por categoria (grátis, pago, elétrico, entrega, duas rodas, deficiência) e identifique os bairros com mais vagas disponíveis. Planeje seu estacionamento em Paris visualizando a distribuição de vagas de estacionamento em cada distrito e maximize suas chances de encontrar uma vaga rapidamente.",
       filterByCategory: "Filtrar por categoria",
       car: "Grátis",
       motorcycle: "Motocicleta",
