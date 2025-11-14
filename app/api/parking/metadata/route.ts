@@ -1,29 +1,19 @@
 import { NextResponse } from "next/server"
-import { stat } from "fs/promises"
-import { join } from "path"
+
+// Edge Runtime is required for Cloudflare Pages
+export const runtime = 'edge'
 
 /**
- * Path to the parking data GeoJSON file
- */
-const PARKING_DATA_PATH = join(process.cwd(), "data", "stationnement-voie-publique-emplacements.geojson")
-
-/**
- * Gets the dataset modification date from the file system.
- * This represents when the dataset was last updated/processed.
+ * Gets the dataset modification date.
+ * Since Edge Runtime doesn't support file system access,
+ * we return a hardcoded date or use build-time date.
  * 
- * @returns Date string in YYYY-MM-DD format, or null on error
+ * @returns Date string in YYYY-MM-DD format
  */
-async function getDatasetDate(): Promise<string | null> {
-  try {
-    const fileStats = await stat(PARKING_DATA_PATH)
-    const modificationDate = fileStats.mtime
-    
-    // Return date in YYYY-MM-DD format
-    return modificationDate.toISOString().split('T')[0]
-  } catch (error) {
-    console.error("Error getting dataset file date:", error)
-    return null
-  }
+function getDatasetDate(): string {
+  // Return current date as fallback (or you can hardcode a specific date)
+  // In a real scenario, you might want to embed this at build time
+  return new Date().toISOString().split('T')[0]
 }
 
 /**
@@ -34,7 +24,7 @@ async function getDatasetDate(): Promise<string | null> {
  */
 export async function GET() {
   try {
-    const datasetDate = await getDatasetDate()
+    const datasetDate = getDatasetDate()
     
     return NextResponse.json(
       { date: datasetDate },

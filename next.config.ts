@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
   // Enable gzip compression for better performance
   compress: true,
   
+  
   // Image optimization settings
   images: {
     formats: ['image/avif', 'image/webp'],

@@ -1,58 +1,48 @@
 import { NextResponse } from "next/server"
-import { readFile } from "fs/promises"
-import { join } from "path"
 import type { GeoJSON } from "geojson"
 
-/**
- * Path to the parking structures (underground/covered parking) GeoJSON file
- */
-const PARKING_STRUCTURES_DATA_PATH = join(process.cwd(), "data", "stationnement-en-ouvrage.geojson")
+// Edge Runtime is required for Cloudflare Pages
+export const runtime = 'edge'
 
 /**
- * In-memory cache for parsed GeoJSON data to avoid re-reading the file on every request
+ * In-memory cache for parsed GeoJSON data
  */
 let cachedData: GeoJSON.FeatureCollection | null = null
 
 /**
- * Promise for ongoing file load operation (prevents concurrent loads)
- */
-let cacheLoadPromise: Promise<GeoJSON.FeatureCollection> | null = null
-
-/**
- * Loads parking structures data from GeoJSON file with caching.
- * Uses in-memory cache and promise deduplication to optimize performance.
+ * Loads parking structures data from public directory using fetch (Edge Runtime compatible).
+ * Data is fetched from the public directory and cached in memory.
  * 
+ * @param request - The incoming request object to get the base URL
  * @returns Promise resolving to GeoJSON FeatureCollection
  */
-async function loadParkingStructuresData(): Promise<GeoJSON.FeatureCollection> {
-  // If already cached, return it immediately
+async function loadParkingStructuresData(request: Request): Promise<GeoJSON.FeatureCollection> {
+  // Return cached data if available
   if (cachedData !== null) {
     return cachedData
   }
 
-  // If already loading, wait for that promise to avoid duplicate file reads
-  if (cacheLoadPromise !== null) {
-    return cacheLoadPromise
-  }
-
-  // Start loading the file
-  cacheLoadPromise = (async () => {
-    try {
-      const fileContent = await readFile(PARKING_STRUCTURES_DATA_PATH, "utf-8")
-      const data = JSON.parse(fileContent) as GeoJSON.FeatureCollection
-      cachedData = data.type === "FeatureCollection" ? data : { type: "FeatureCollection", features: [] }
-      return cachedData
-    } catch (error) {
-      console.error("Error loading parking structures data file:", error)
-      // Return empty collection on error to prevent app crash
-      cachedData = { type: "FeatureCollection", features: [] }
-      return cachedData
-    } finally {
-      cacheLoadPromise = null
+  try {
+    // Get base URL from request
+    const url = new URL(request.url)
+    const baseUrl = `${url.protocol}//${url.host}`
+    
+    // Fetch from public directory (works in Edge Runtime)
+    const response = await fetch(`${baseUrl}/data/stationnement-en-ouvrage.geojson`)
+    
+    if (!response.ok) {
+      throw new Error(`Failed to fetch parking structures data: ${response.status}`)
     }
-  })()
-
-  return cacheLoadPromise
+    
+    const data = await response.json() as GeoJSON.FeatureCollection
+    cachedData = data.type === "FeatureCollection" ? data : { type: "FeatureCollection", features: [] }
+    return cachedData
+  } catch (error) {
+    console.error("Error loading parking structures data:", error)
+    // Return empty collection on error to prevent app crash
+    cachedData = { type: "FeatureCollection", features: [] }
+    return cachedData
+  }
 }
 
 /**
@@ -61,9 +51,9 @@ async function loadParkingStructuresData(): Promise<GeoJSON.FeatureCollection> {
  * 
  * @returns NextResponse with parking structures data or error
  */
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const geoJsonData = await loadParkingStructuresData()
+    const geoJsonData = await loadParkingStructuresData(request)
 
     return NextResponse.json(geoJsonData, {
       headers: {
