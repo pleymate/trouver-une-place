@@ -35,12 +35,17 @@ export const translations = {
       paidMixed: "Payantes mixtes",
       more: "Plus",
       less: "Moins",
+      parkingStructure: {
+        totalPlaces: "Places totales",
+        entryAddress: "Adresse entrée",
+      },
     },
     footer: {
       madeWith: "Fait avec",
       inParis: "à Paris, France",
       poweredBy: "Alimenté par les données ouvertes de Paris",
       copyright: "Trouver une place",
+      datasetDate: "Données mises à jour le",
     },
   },
   en: {
@@ -77,12 +82,17 @@ export const translations = {
       paidMixed: "Paid mixed",
       more: "More",
       less: "Less",
+      parkingStructure: {
+        totalPlaces: "Total places",
+        entryAddress: "Entry address",
+      },
     },
     footer: {
       madeWith: "Made with",
       inParis: "in Paris, France",
       poweredBy: "Powered by Paris open data",
       copyright: "Trouver une place",
+      datasetDate: "Data updated on",
     },
   },
   zh: {
@@ -119,12 +129,17 @@ export const translations = {
       paidMixed: "混合付费",
       more: "更多",
       less: "更少",
+      parkingStructure: {
+        totalPlaces: "总车位",
+        entryAddress: "入口地址",
+      },
     },
     footer: {
       madeWith: "制作于",
       inParis: "法国巴黎",
       poweredBy: "由巴黎开放数据提供支持",
       copyright: "Trouver une place",
+      datasetDate: "数据更新于",
     },
   },
   ru: {
@@ -161,12 +176,17 @@ export const translations = {
       paidMixed: "Смешанная плата",
       more: "Больше",
       less: "Меньше",
+      parkingStructure: {
+        totalPlaces: "Всего мест",
+        entryAddress: "Адрес входа",
+      },
     },
     footer: {
       madeWith: "Сделано с",
       inParis: "в Париже, Франция",
       poweredBy: "При поддержке открытых данных Парижа",
       copyright: "Trouver une place",
+      datasetDate: "Данные обновлены",
     },
   },
   es: {
@@ -203,12 +223,17 @@ export const translations = {
       paidMixed: "Mixtas de pago",
       more: "Más",
       less: "Menos",
+      parkingStructure: {
+        totalPlaces: "Plazas totales",
+        entryAddress: "Dirección de entrada",
+      },
     },
     footer: {
       madeWith: "Hecho con",
       inParis: "en París, Francia",
       poweredBy: "Alimentado por datos abiertos de París",
       copyright: "Trouver une place",
+      datasetDate: "Datos actualizados el",
     },
   },
   pt: {
@@ -245,12 +270,17 @@ export const translations = {
       paidMixed: "Mistas pagas",
       more: "Mais",
       less: "Menos",
+      parkingStructure: {
+        totalPlaces: "Vagas totais",
+        entryAddress: "Endereço de entrada",
+      },
     },
     footer: {
       madeWith: "Feito com",
       inParis: "em Paris, França",
       poweredBy: "Alimentado por dados abertos de Paris",
       copyright: "Trouver une place",
+      datasetDate: "Dados atualizados em",
     },
   },
 } as const

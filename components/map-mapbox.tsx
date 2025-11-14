@@ -5,7 +5,10 @@ import { useTheme } from "next-themes"
 import Map, { Marker, Source, Layer } from "react-map-gl/mapbox"
 import type { MapRef } from "react-map-gl/mapbox"
 import { PiMapPinSimple } from "react-icons/pi"
+import { LuCircleParking } from "react-icons/lu"
 import type { GeoJSON } from "geojson"
+import { useLanguage } from "@/components/language-provider"
+import { translations } from "@/lib/translations"
 
 // Paris coordinates
 const PARIS_CENTER = {
@@ -242,12 +245,24 @@ interface MapMapboxProps {
   onStatisticsChange?: (stats: ParkingStatistics) => void
 }
 
+// Parking structure properties type
+interface ParkingStructureProperties {
+  nom?: string
+  nb_places?: number
+  adress_geo_entrees?: string[]
+  [key: string]: unknown
+}
+
 export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRAISON"], onStatisticsChange }: MapMapboxProps) {
   const { theme, resolvedTheme } = useTheme()
+  const { language } = useLanguage()
+  const t = translations[language]
   const [mounted, setMounted] = useState(false)
   const [parkingData, setParkingData] = useState<GeoJSON.FeatureCollection | null>(null)
   const [allParkingData, setAllParkingData] = useState<GeoJSON.FeatureCollection | null>(null)
   const [loadingParking, setLoadingParking] = useState(false)
+  const [parkingStructures, setParkingStructures] = useState<GeoJSON.FeatureCollection | null>(null)
+  const [hoveredParking, setHoveredParking] = useState<string | null>(null)
   const [mapBounds, setMapBounds] = useState<MapBounds | null>(null)
   const mapRef = useRef<MapRef>(null)
 
@@ -420,6 +435,27 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mounted])
 
+  // Fetch parking structures data
+  useEffect(() => {
+    const fetchParkingStructures = async () => {
+      try {
+        const response = await fetch(`/api/parking-structures`)
+        if (!response.ok) {
+          throw new Error(`Failed to fetch parking structures: ${response.status}`)
+        }
+        const geoJsonData = await response.json() as GeoJSON.FeatureCollection
+        setParkingStructures(geoJsonData)
+      } catch (error) {
+        console.error("Error fetching parking structures:", error)
+        setParkingStructures({ type: "FeatureCollection", features: [] })
+      }
+    }
+
+    if (mounted) {
+      fetchParkingStructures()
+    }
+  }, [mounted])
+
   useEffect(() => {
     // Schedule state update asynchronously to avoid cascading renders
     const timer = setTimeout(() => {
@@ -590,6 +626,77 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
               }}
             />
           </Source>
+          )
+        })()}
+
+        {/* Parking structures markers */}
+        {parkingStructures?.features?.map((feature, index) => {
+          if (feature.geometry.type !== "Point") return null
+          const coords = feature.geometry.coordinates
+          if (!coords || coords.length < 2) return null
+          const [longitude, latitude] = coords as [number, number]
+          const props = feature.properties as ParkingStructureProperties
+          
+          return (
+            <Marker
+              key={feature.id || `parking-structure-${index}`}
+              longitude={longitude}
+              latitude={latitude}
+              anchor="center"
+            >
+              <div
+                className="relative cursor-pointer group"
+                onMouseEnter={() => {
+                  setHoveredParking(feature.id as string || `parking-structure-${index}`)
+                }}
+                onMouseLeave={() => setHoveredParking(null)}
+              >
+                <LuCircleParking className="h-6 w-6 text-blue-600 dark:text-blue-400 drop-shadow-lg" />
+              </div>
+            </Marker>
+          )
+        })}
+
+        {/* Hover tooltip for parking structures */}
+        {hoveredParking && parkingStructures && (() => {
+          const feature = parkingStructures.features.find(
+            (f) => (f.id as string) === hoveredParking || 
+            parkingStructures.features.indexOf(f).toString() === hoveredParking.replace('parking-structure-', '')
+          )
+          if (!feature) return null
+          const props = feature.properties as ParkingStructureProperties
+          
+          const formatAddress = (addresses: string[] | undefined): string => {
+            if (!addresses || addresses.length === 0) return "N/A"
+            return addresses.join(", ")
+          }
+          
+          if (feature.geometry.type !== "Point") return null
+          const coords = feature.geometry.coordinates
+          if (!coords || coords.length < 2) return null
+          const [longitude, latitude] = coords as [number, number]
+          
+          return (
+            <Marker
+              longitude={longitude}
+              latitude={latitude}
+              anchor="bottom"
+            >
+              <div className="relative">
+                <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-popover border border-border rounded-md shadow-lg text-xs text-foreground whitespace-normal w-64 z-50 pointer-events-none">
+                  <div className="space-y-1">
+                    <div className="font-semibold text-foreground">{props.nom || "N/A"}</div>
+                    <div className="text-muted-foreground">
+                      <div><span className="font-medium">{t.map.parkingStructure.totalPlaces}:</span> {props.nb_places ?? "N/A"}</div>
+                      <div className="mt-1">
+                        <span className="font-medium">{t.map.parkingStructure.entryAddress}:</span> {formatAddress(props.adress_geo_entrees)}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="absolute top-full left-1/2 transform -translate-x-1/2 -mt-1 border-4 border-transparent border-t-popover"></div>
+                </div>
+              </div>
+            </Marker>
           )
         })()}
 
