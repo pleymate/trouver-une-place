@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     default: "Trouver une place de parking à Paris - Guide et carte de stationnement | Chercher un parking gratuit",
     template: "%s | Trouver une place"
   },
-  description: "Guide complet pour trouver une place de parking à Paris. Carte interactive de stationnement avec recherche par adresse. Cherchez des places de parking gratuites, payantes, électriques, handicap, livraison et deux-roues. Trouvez rapidement un stationnement près de vous grâce à notre carte de parking Paris.",
+  description: "Carte interactive pour trouver une place de parking à Paris. Guide du stationnement gratuit, payant, électrique, handicap et livraison. Recherche par adresse.",
   keywords: [
     "trouver une place de parking",
     "place de parking Paris",
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
     url: "/",
     siteName: "Trouver une place",
     title: "Trouver une place de parking à Paris - Guide et carte de stationnement",
-    description: "Guide complet pour trouver une place de parking à Paris. Carte interactive de stationnement avec recherche par adresse. Cherchez des places de parking gratuites, payantes, électriques, handicap, livraison et deux-roues.",
+    description: "Carte interactive pour trouver une place de parking à Paris. Guide du stationnement gratuit, payant, électrique, handicap et livraison. Recherche par adresse.",
     images: [
       {
         url: "/og-image.png",

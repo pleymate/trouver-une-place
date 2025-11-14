@@ -394,6 +394,12 @@ export function MapContainerComponent() {
                 <div className="flex flex-wrap items-center justify-center gap-4 text-xs">
                   <p>© {new Date().getFullYear()} {t.footer.copyright}</p>
                   <a
+                    href="/faq"
+                    className="hover:text-foreground transition-colors"
+                  >
+                    FAQ
+                  </a>
+                  <a
                     href="https://opendata.paris.fr"
                     target="_blank"
                     rel="noopener noreferrer"
