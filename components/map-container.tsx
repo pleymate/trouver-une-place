@@ -41,6 +41,7 @@ export function MapContainerComponent() {
   const [showMoreStats, setShowMoreStats] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [isMobile, setIsMobile] = useState(false)
+  const [datasetDate, setDatasetDate] = useState<string | null>(null)
 
   // Check if we're on mobile/tablet
   useEffect(() => {
@@ -78,6 +79,24 @@ export function MapContainerComponent() {
       document.body.style.overflow = ''
     }
   }, [sidebarOpen, isMobile])
+
+  // Fetch dataset date
+  useEffect(() => {
+    const fetchDatasetDate = async () => {
+      try {
+        const response = await fetch('/api/parking/metadata')
+        if (response.ok) {
+          const data = await response.json()
+          if (data.date) {
+            setDatasetDate(data.date)
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching dataset date:', error)
+      }
+    }
+    fetchDatasetDate()
+  }, [])
 
   const handleAddressSelect = (coordinates: { longitude: number; latitude: number } | null) => {
     setCenter(coordinates)
@@ -327,6 +346,15 @@ export function MapContainerComponent() {
                     {t.footer.poweredBy}
                   </a>
                 </div>
+                {datasetDate && (
+                  <div className="text-xs text-muted-foreground">
+                    {t.footer.datasetDate} {new Date(datasetDate).toLocaleDateString(language === 'zh' ? 'zh-CN' : language === 'ru' ? 'ru-RU' : language === 'es' ? 'es-ES' : language === 'pt' ? 'pt-PT' : language === 'fr' ? 'fr-FR' : 'en-US', {
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric'
+                    })}
+                  </div>
+                )}
               </div>
             </div>
           </CardContent>
