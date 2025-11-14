@@ -141,7 +141,7 @@ export function Header() {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-sm border-b border-border">
       <div className="mx-auto max-w-7xl px-4 md:px-6 py-3 md:py-4 flex items-center justify-between">
-        <div className="flex items-center min-w-0 flex-1">
+        <Link href="/" className="flex items-center min-w-0 flex-1 hover:opacity-80 transition-opacity">
           <div 
             className="h-8 w-8 md:h-10 md:w-10 lg:h-12 lg:w-12 flex-shrink-0 bg-gradient-to-r from-primary via-primary/90 to-primary/70"
             style={{ 
@@ -162,7 +162,7 @@ export function Header() {
               {t.header.title} <span className="text-sm md:text-xl lg:text-l">{t.header.subtitle}</span>
             </span>
           </h1>
-          </div>
+        </Link>
         <div className="flex items-center gap-2">
           <LanguageSelector />
           <Button
