@@ -144,6 +144,7 @@ In the Cloudflare Pages setup form, configure the following:
 - **Framework preset**: `Next.js` (Cloudflare will auto-detect this)
 - **Build command**: `npm install --legacy-peer-deps && npm run build && npm run pages:build`
   - **Note**: The `--legacy-peer-deps` flag is needed for Next.js 16 compatibility
+  - **Note**: The `prebuild` script automatically downloads the parking data files from Paris Open Data API before building
 - **Build output directory**: `.vercel/output/static`
 - **Root directory**: `/` (leave as default unless your project is in a subdirectory)
 - **Node.js version**: `20` (or latest LTS version)

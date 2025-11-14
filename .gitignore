@@ -43,3 +43,5 @@ next-env.d.ts
 # data files (large files, upload manually)
 /data/*
 !/data/.gitkeep
+public/data/*.geojson
+data/*.geojson
