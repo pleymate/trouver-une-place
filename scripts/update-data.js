@@ -121,9 +121,12 @@ async function loadIrveRaw(local) {
     if (!res.ok) throw new Error(`${IRVE_DATASET} -> HTTP ${res.status}`);
     const dataset = await res.json();
     // The consolidated CSV: "consolidation-etalab-schema-irve-statique-v-2.x.x-YYYYMMDD.csv"
+    // Titles are in French ("Consolidation de la dernière version à date du schéma (v2.3.1) - YYYYMMDD"),
+    // so match on the file name, and prefer the latest schema version when several match.
+    const latest = (r) => (/derni[eè]re version/i.test(r.title || '') ? 1 : 0);
     const resource = (dataset.resources || [])
-      .filter((r) => r.format === 'csv' && /consolidation.*irve-statique/i.test(r.title || r.url))
-      .sort((a, b) => (b.last_modified || '').localeCompare(a.last_modified || ''))[0];
+      .filter((r) => r.format === 'csv' && /consolidation-etalab-schema-irve-statique/i.test(r.url || ''))
+      .sort((a, b) => latest(b) - latest(a) || (b.last_modified || '').localeCompare(a.last_modified || ''))[0];
     if (!resource) throw new Error('IRVE consolidated CSV not found in the data.gouv.fr dataset');
     const csv = await fetch(resource.url);
     if (!csv.ok) throw new Error(`${resource.url} -> HTTP ${csv.status}`);
