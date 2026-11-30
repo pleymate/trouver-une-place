@@ -8,12 +8,13 @@ export const runtime = 'edge'
  * This is required for Cloudflare Pages deployment which requires Edge Runtime.
  */
 export async function GET() {
-  const svgContent = `<?xml version="1.0" encoding="utf-8"?><svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 61.23 122.88" style="enable-background:new 0 0 61.23 122.88" xml:space="preserve"><style type="text/css">.st0{fill-rule:evenodd;clip-rule:evenodd;}</style><g><path class="st0" d="M32.88,13.69c-0.27,18.29,2.44,38.64,5.64,59.28h2.57l-2.12,3.12c2.29,7.9,4.67,14.96,7.25,19.99H49v5.79 l12.24,21H48.49c-2.02-21.25-34.44-21.37-35.75,0.01H0l12.29-21.06v-5.74h2.52c3.53-6.73,5.83-13.46,7.35-20.19l-2.01-2.82 l2.52-0.05c3.23-20.04,5.36-39.95,5.74-59.31l-0.37-0.1c-0.08-0.3-0.09-0.6-0.07-0.9l-0.3-0.2c0-0.29,0.01-0.54,0.09-0.81 c-0.17-0.09-0.34-0.2-0.47-0.37c-0.03-0.26-0.01-0.51,0.04-0.76c-0.15-0.25-0.29-0.58-0.4-1l1.04-1.06 c-0.15-0.44-0.29-0.9-0.18-1.34c0.45-0.41,0.93-0.77,1.42-1.09V5.71c0.23-0.22,0.47-0.4,0.72-0.56V0.79L30.59,0l0.64,0.8v4.31 c0.27,0.17,0.54,0.37,0.79,0.6v0.37c0.49,0.32,0.97,0.68,1.42,1.09c0.11,0.44-0.03,0.9-0.18,1.34l1.04,1.06 c-0.11,0.43-0.25,0.75-0.4,1c0.05,0.26,0.07,0.51,0.04,0.76c-0.13,0.17-0.29,0.28-0.47,0.37c0.08,0.27,0.09,0.52,0.09,0.81 l-0.3,0.2c0.02,0.3,0.01,0.6-0.07,0.9L32.88,13.69L32.88,13.69z M23.76,96.31l3.19-14.19h7.25l3.27,14.19H23.76L23.76,96.31z"/></g></svg>`
+  // Keep in sync with public/logo.svg
+  const svgContent = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Trouver une place"> <defs> <linearGradient id="tup-bg" x1="0" y1="0" x2="1" y2="1"> <stop offset="0" stop-color="#3B82F6"/> <stop offset="1" stop-color="#1D4ED8"/> </linearGradient> </defs> <rect width="64" height="64" rx="14" fill="url(#tup-bg)"/> <path d="M12 55h40" stroke="#93C5FD" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 5" opacity=".7"/> <path fill="#FFFFFF" d="M32 55c-1.1 0-2.1-.5-2.8-1.4C22.4 44.4 15 35.8 15 26a17 17 0 0 1 34 0c0 9.8-7.4 18.4-14.2 27.6-.7.9-1.7 1.4-2.8 1.4z"/> <path fill="#1D4ED8" fill-rule="evenodd" d="M25 15.5h8.6a6.75 6.75 0 0 1 0 13.5h-3.1v8H25zm5.5 4.6v4.3h2.9a2.15 2.15 0 0 0 0-4.3z"/> </svg>`
 
   return new NextResponse(svgContent, {
     headers: {
       "Content-Type": "image/svg+xml",
-      "Cache-Control": "public, max-age=31536000, immutable",
+      "Cache-Control": "public, max-age=86400",
     },
   })
 }
