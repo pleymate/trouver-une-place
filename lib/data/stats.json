@@ -1,19 +1,19 @@
 {
-  "dataDate": "2025-11-14",
-  "streetLocations": 64909,
-  "streetPlaces": 356911,
-  "structures": 126,
-  "structurePlaces": 61351,
+  "dataDate": "2026-11-30",
+  "streetLocations": 65821,
+  "streetPlaces": 368280,
+  "structures": 125,
+  "structurePlaces": 61147,
   "placesByRegime": {
-    "2 ROUES": 177371,
-    "PAYANT MIXTE": 107674,
-    "LOCATION": 33488,
-    "LIVRAISON": 10015,
-    "AUTRE REGIME": 8740,
-    "PAYANT ROTATIF": 8282,
-    "GIG/GIC": 4971,
-    "GRATUIT": 4023,
-    "ELECTRIQUE": 1965,
-    "AUTOCAR": 382
+    "2 ROUES": 193137,
+    "PAYANT MIXTE": 103620,
+    "LOCATION": 33529,
+    "LIVRAISON": 10287,
+    "AUTRE REGIME": 8661,
+    "PAYANT ROTATIF": 7946,
+    "GIG/GIC": 5271,
+    "GRATUIT": 3516,
+    "ELECTRIQUE": 1959,
+    "AUTOCAR": 354
   }
 }
