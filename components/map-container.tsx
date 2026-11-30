@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { AddressSearch } from "@/components/address-search"
 import { FaCar, FaMotorcycle, FaTruck, FaBatteryFull, FaWheelchair, FaCreditCard, FaHeart } from "react-icons/fa"
-import { HelpCircle, Menu, X, AlertTriangle } from "lucide-react"
+import { HelpCircle, Menu, X, AlertTriangle, PlugZap } from "lucide-react"
 import type { ParkingStatistics } from "@/components/map-mapbox"
 import { useLanguage } from "@/components/language-provider"
 import { translations } from "@/lib/translations"
@@ -59,6 +59,7 @@ export function MapContainerComponent() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [isMobile, setIsMobile] = useState(false)
   const [datasetDate, setDatasetDate] = useState<string | null>(null)
+  const [showChargingStations, setShowChargingStations] = useState(false)
 
   /**
    * Detects if the user is on a mobile/tablet device.
@@ -330,6 +331,32 @@ export function MapContainerComponent() {
                 </div>
               </div>
 
+              {/* Optional layers */}
+              <div className="space-y-2">
+                <h3 className="text-sm font-medium text-foreground">{t.map.layers}</h3>
+                <Button
+                  variant={showChargingStations ? "default" : "outline"}
+                  onClick={() => setShowChargingStations((v) => !v)}
+                  aria-pressed={showChargingStations}
+                  className="w-full justify-center gap-2"
+                >
+                  <PlugZap className="h-4 w-4" />
+                  {t.map.chargingStations.toggle}
+                </Button>
+                {showChargingStations && (
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                    <span className="flex items-center gap-1.5">
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#16a34a] border border-white" />
+                      {t.map.chargingStations.legendNormal}
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#7c3aed] border border-white" />
+                      {t.map.chargingStations.legendFast}
+                    </span>
+                  </div>
+                )}
+              </div>
+
               {/* Statistics Section */}
               {statistics && (
                 <div className="space-y-2 pt-4 border-t border-border">
@@ -440,6 +467,7 @@ export function MapContainerComponent() {
         recenterKey={recenterKey} 
         enabledFilters={enabledFilters}
         onStatisticsChange={setStatistics}
+        showChargingStations={showChargingStations}
       />
     </div>
   )

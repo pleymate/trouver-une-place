@@ -2,8 +2,8 @@
 
 import { useEffect, useState, useRef, useCallback } from "react"
 import { useTheme } from "next-themes"
-import Map, { Marker, Source, Layer } from "react-map-gl/maplibre"
-import type { MapRef } from "react-map-gl/maplibre"
+import Map, { Marker, Source, Layer, Popup } from "react-map-gl/maplibre"
+import type { MapRef, MapLayerMouseEvent } from "react-map-gl/maplibre"
 import "maplibre-gl/dist/maplibre-gl.css"
 import { PiMapPinSimple } from "react-icons/pi"
 import { LuCircleParking } from "react-icons/lu"
@@ -279,7 +279,29 @@ interface MapMapboxProps {
   recenterKey?: number // Key to force map recentering (incremented when address selected)
   enabledFilters?: string[] // Array of enabled parking type filters
   onStatisticsChange?: (stats: ParkingStatistics) => void // Callback when statistics change
+  showChargingStations?: boolean // Shows the electric vehicle charging stations layer
 }
+
+/**
+ * Properties of an electric vehicle charging station (built by scripts/update-data.js
+ * from the national IRVE dataset).
+ */
+interface ChargingStationProperties {
+  pdc: number // Number of charge points
+  kw: number // Maximum power, in kW
+  nom?: string
+  adresse?: string
+  operateur?: string
+  prises?: string // Connector types, comma separated
+  acces?: string
+  horaires?: string
+  gratuit?: boolean
+}
+
+/** Charging stations at or above this power (kW) are shown as fast charging. */
+export const FAST_CHARGING_KW = 50
+
+const CHARGING_LAYER_ID = "charging-stations-layer"
 
 /**
  * Properties structure for parking structure GeoJSON features (underground/covered parking)
@@ -300,7 +322,7 @@ interface ParkingStructureProperties {
  * @param enabledFilters - Array of enabled parking type filters
  * @param onStatisticsChange - Callback when parking statistics change
  */
-export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRAISON"], onStatisticsChange }: MapMapboxProps) {
+export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRAISON"], onStatisticsChange, showChargingStations = false }: MapMapboxProps) {
   const { theme, resolvedTheme } = useTheme()
   const { language } = useLanguage()
   const t = translations[language]
@@ -311,6 +333,9 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
   const [parkingStructures, setParkingStructures] = useState<GeoJSON.FeatureCollection | null>(null)
   const [hoveredParking, setHoveredParking] = useState<string | null>(null)
   const [mapBounds, setMapBounds] = useState<MapBounds | null>(null)
+  const [chargingStations, setChargingStations] = useState<GeoJSON.FeatureCollection | null>(null)
+  const [selectedStation, setSelectedStation] = useState<{ longitude: number; latitude: number; props: ChargingStationProperties } | null>(null)
+  const [cursor, setCursor] = useState<string | undefined>(undefined)
   const mapRef = useRef<MapRef>(null)
 
   // Determine the actual theme (handles system theme preference)
@@ -500,6 +525,39 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
   }, [mounted])
 
   /**
+   * Fetches the charging stations the first time the layer is turned on.
+   */
+  useEffect(() => {
+    if (!showChargingStations || chargingStations) return
+    fetch(`/data/charging-stations.json`)
+      .then((response) => {
+        if (!response.ok) throw new Error(`Failed to fetch charging stations: ${response.status}`)
+        return response.json() as Promise<GeoJSON.FeatureCollection>
+      })
+      .then(setChargingStations)
+      .catch((error) => {
+        console.error("Error fetching charging stations:", error)
+        setChargingStations({ type: "FeatureCollection", features: [] })
+      })
+  }, [showChargingStations, chargingStations])
+
+  /** Closes the station popup when the layer is turned off. */
+  useEffect(() => {
+    if (!showChargingStations) setSelectedStation(null)
+  }, [showChargingStations])
+
+  /** Opens the popup of the charging station that was clicked. */
+  const handleMapClick = useCallback((event: MapLayerMouseEvent) => {
+    const feature = event.features?.find((f) => f.layer.id === CHARGING_LAYER_ID)
+    if (!feature || feature.geometry.type !== "Point") {
+      setSelectedStation(null)
+      return
+    }
+    const [longitude, latitude] = feature.geometry.coordinates as [number, number]
+    setSelectedStation({ longitude, latitude, props: feature.properties as ChargingStationProperties })
+  }, [])
+
+  /**
    * Sets mounted state asynchronously to avoid cascading renders.
    * Ensures component is ready before rendering map.
    */
@@ -560,6 +618,11 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
         mapStyle={mapStyle}
         scrollZoom={true}
         onMoveEnd={handleMapMoveEnd}
+        interactiveLayerIds={showChargingStations ? [CHARGING_LAYER_ID] : []}
+        onClick={handleMapClick}
+        onMouseEnter={() => setCursor("pointer")}
+        onMouseLeave={() => setCursor(undefined)}
+        cursor={cursor}
         onLoad={() => {
           // Initialize bounds on load
           handleMapMoveEnd()
@@ -728,6 +791,76 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
             </Marker>
           )
         })()}
+
+        {/* Electric vehicle charging stations (optional layer) */}
+        {showChargingStations && chargingStations && (
+          <Source id="charging-stations" type="geojson" data={chargingStations}>
+            <Layer
+              id={CHARGING_LAYER_ID}
+              type="circle"
+              paint={{
+                "circle-color": [
+                  "case",
+                  [">=", ["get", "kw"], FAST_CHARGING_KW],
+                  "#7c3aed",
+                  "#16a34a",
+                ],
+                "circle-radius": [
+                  "interpolate",
+                  ["linear"],
+                  ["zoom"],
+                  10,
+                  2.5,
+                  13,
+                  4.5,
+                  16,
+                  8,
+                ],
+                "circle-stroke-color": "#ffffff",
+                "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 10, 0.5, 14, 1.5],
+              }}
+            />
+          </Source>
+        )}
+
+        {selectedStation && (
+          <Popup
+            longitude={selectedStation.longitude}
+            latitude={selectedStation.latitude}
+            anchor="bottom"
+            offset={10}
+            onClose={() => setSelectedStation(null)}
+            closeOnClick={false}
+            maxWidth="280px"
+            className="charging-popup"
+          >
+            <div className="space-y-1 text-xs text-foreground">
+              <div className="font-semibold pr-4">{selectedStation.props.nom || t.map.chargingStations.title}</div>
+              {selectedStation.props.adresse && (
+                <div className="text-muted-foreground">{selectedStation.props.adresse}</div>
+              )}
+              <div className="text-muted-foreground">
+                <div>
+                  <span className="font-medium">{t.map.chargingStations.points}:</span> {selectedStation.props.pdc}
+                  {selectedStation.props.kw > 0 && <> · <span className="font-medium">{t.map.chargingStations.power}:</span> {selectedStation.props.kw.toLocaleString()} kW</>}
+                </div>
+                {selectedStation.props.prises && (
+                  <div><span className="font-medium">{t.map.chargingStations.connectors}:</span> {selectedStation.props.prises}</div>
+                )}
+                {selectedStation.props.operateur && (
+                  <div><span className="font-medium">{t.map.chargingStations.operator}:</span> {selectedStation.props.operateur}</div>
+                )}
+                {selectedStation.props.acces && (
+                  <div><span className="font-medium">{t.map.chargingStations.access}:</span> {selectedStation.props.acces}</div>
+                )}
+                {selectedStation.props.horaires && (
+                  <div><span className="font-medium">{t.map.chargingStations.hours}:</span> {selectedStation.props.horaires}</div>
+                )}
+                {selectedStation.props.gratuit && <div className="font-medium">{t.map.chargingStations.free}</div>}
+              </div>
+            </div>
+          </Popup>
+        )}
 
         {center && (
           <Marker
