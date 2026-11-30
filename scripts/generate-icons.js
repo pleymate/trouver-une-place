@@ -4,7 +4,7 @@
  *
  * Outputs:
  *   app/favicon.ico          16, 32 and 48 px (PNG-encoded ICO)
- *   app/apple-icon.png       180 px, square corners (iOS rounds them itself)
+ *   public/apple-icon.png    180 px, square corners (iOS rounds them itself)
  *   public/icon-192.png      PWA manifest
  *   public/icon-512.png      PWA manifest
  *   public/icon-maskable-512.png  PWA manifest (maskable, logo inside the safe zone)
@@ -59,7 +59,7 @@ async function main() {
   const icoImages = await Promise.all(icoSizes.map(async (size) => ({ size, data: await png(size) })));
   fs.writeFileSync(path.join(root, 'app', 'favicon.ico'), buildIco(icoImages));
 
-  fs.writeFileSync(path.join(root, 'app', 'apple-icon.png'), await png(180, squareLogo));
+  fs.writeFileSync(path.join(root, 'public', 'apple-icon.png'), await png(180, squareLogo));
   fs.writeFileSync(path.join(root, 'public', 'icon-192.png'), await png(192));
   fs.writeFileSync(path.join(root, 'public', 'icon-512.png'), await png(512));
 

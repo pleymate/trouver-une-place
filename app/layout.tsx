@@ -94,7 +94,8 @@ export const metadata: Metadata = {
     },
   },
   icons: {
-    // favicon.ico is added automatically from app/favicon.ico
+    // favicon.ico is added automatically from app/favicon.ico.
+    // apple-icon.png lives in public/: an app/ icon route would not build on Cloudflare Pages.
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
     apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
   },
