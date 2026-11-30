@@ -76,6 +76,12 @@ const nextConfig: NextConfig = {
         destination: 'https://trouveruneplace.com/:path*',
         permanent: true,
       },
+      {
+        // The FAQ page was removed
+        source: '/faq',
+        destination: '/',
+        permanent: true,
+      },
     ];
   },
 };
