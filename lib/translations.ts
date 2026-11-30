@@ -122,6 +122,7 @@ export const translations = {
       poweredBy: "Alimenté par les données ouvertes de Paris",
       copyright: "Trouver une place - Guide et carte de stationnement à Paris",
       datasetDate: "mis à jour le",
+      contact: "Contact",
     },
   },
   en: {
@@ -245,6 +246,7 @@ export const translations = {
       poweredBy: "Powered by Paris open data",
       copyright: "Trouver une place",
       datasetDate: "updated",
+      contact: "Contact",
     },
   },
   zh: {
@@ -320,6 +322,7 @@ export const translations = {
       poweredBy: "由巴黎开放数据提供支持",
       copyright: "Trouver une place",
       datasetDate: "更新于",
+      contact: "联系我们",
     },
   },
   ru: {
@@ -395,6 +398,7 @@ export const translations = {
       poweredBy: "При поддержке открытых данных Парижа",
       copyright: "Trouver une place",
       datasetDate: "обновлено",
+      contact: "Контакт",
     },
   },
   es: {
@@ -470,6 +474,7 @@ export const translations = {
       poweredBy: "Alimentado por datos abiertos de París",
       copyright: "Trouver une place",
       datasetDate: "actualizado el",
+      contact: "Contacto",
     },
   },
   pt: {
@@ -545,6 +550,7 @@ export const translations = {
       poweredBy: "Alimentado por dados abertos de Paris",
       copyright: "Trouver une place",
       datasetDate: "atualizado em",
+      contact: "Contacto",
     },
   },
 } as const

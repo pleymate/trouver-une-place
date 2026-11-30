@@ -402,6 +402,12 @@ export function MapContainerComponent() {
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-4 text-xs">
                   <p>© {new Date().getFullYear()} {t.footer.copyright}</p>
+                  <a
+                    href="mailto:contact@trouveruneplace.com"
+                    className="hover:text-foreground transition-colors"
+                  >
+                    {t.footer.contact} : contact@trouveruneplace.com
+                  </a>
                   <span>
                     <a
                       href="https://opendata.paris.fr"
