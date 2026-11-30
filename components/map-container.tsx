@@ -194,7 +194,11 @@ export function MapContainerComponent() {
           data-sidebar-toggle
           variant="outline"
           size="icon"
-          className="fixed top-[4.5rem] md:top-24 left-4 z-50 lg:hidden bg-background/90 backdrop-blur-sm shadow-md"
+          className={`${
+            // Pinned to the map while closed so it doesn't float over the guide below;
+            // fixed while open so it stays above the sidebar overlay.
+            sidebarOpen ? "fixed top-[4.5rem] md:top-24" : "absolute top-2 md:top-4"
+          } left-4 z-50 lg:hidden bg-background/90 backdrop-blur-sm shadow-md`}
           onClick={() => setSidebarOpen(!sidebarOpen)}
           aria-label="Toggle sidebar"
         >

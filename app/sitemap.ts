@@ -1,31 +1,24 @@
 import { MetadataRoute } from 'next'
+import stats from '@/lib/data/stats.json'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://trouveruneplace.com'
-  
+  // Use the dataset date rather than "now", so search engines only see a change
+  // when the content actually changed.
+  const lastModified = stats.dataDate ? new Date(stats.dataDate) : new Date()
+
   return [
     {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
+      url: `${baseUrl}/`,
+      lastModified,
+      changeFrequency: 'weekly',
       priority: 1,
-      alternates: {
-        languages: {
-          fr: `${baseUrl}/?lang=fr`,
-          en: `${baseUrl}/?lang=en`,
-          zh: `${baseUrl}/?lang=zh`,
-          ru: `${baseUrl}/?lang=ru`,
-          es: `${baseUrl}/?lang=es`,
-          pt: `${baseUrl}/?lang=pt`,
-        },
-      },
     },
     {
       url: `${baseUrl}/faq`,
-      lastModified: new Date(),
+      lastModified,
       changeFrequency: 'monthly',
       priority: 0.8,
     },
   ]
 }
-
