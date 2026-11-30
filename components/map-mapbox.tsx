@@ -802,7 +802,7 @@ export function MapMapbox({ center, recenterKey, enabledFilters = ["car", "LIVRA
                 "circle-color": [
                   "case",
                   [">=", ["get", "kw"], FAST_CHARGING_KW],
-                  "#0d9488",
+                  "#7c3aed",
                   "#16a34a",
                 ],
                 "circle-radius": [

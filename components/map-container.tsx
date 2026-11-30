@@ -354,7 +354,7 @@ export function MapContainerComponent() {
                       {t.map.chargingStations.legendNormal}
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <span className="h-2.5 w-2.5 rounded-full bg-[#0d9488] border border-white" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#7c3aed] border border-white" />
                       {t.map.chargingStations.legendFast}
                     </span>
                   </div>
