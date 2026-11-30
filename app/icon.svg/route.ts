@@ -9,7 +9,7 @@ export const runtime = 'edge'
  */
 export async function GET() {
   // Keep in sync with public/logo.svg
-  const svgContent = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Trouver une place"> <rect width="64" height="64" rx="14" fill="#FFFFFF"/> <g transform="scale(.4) translate(-20 -20)"> <path fill="#075CB8" d="M58.1 111.5A51.5 51.5 0 1 1 141.9 111.5L102.6 166.8Q100 170.4 97.4 166.8Z"/> <path fill="#FFFFFF" fill-rule="evenodd" d="M78.5 57.5H104A19.75 19.75 0 0 1 104 97H93V113.5H78.5ZM93 69V85H102A8 8 0 0 0 102 69Z"/> </g> </svg>`
+  const svgContent = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#155DFC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Trouver une place"> <circle cx="12" cy="12" r="10"/> <path d="M9 17V7h4a3 3 0 0 1 0 6H9"/> </svg>`
 
   return new NextResponse(svgContent, {
     headers: {
