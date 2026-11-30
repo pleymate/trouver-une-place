@@ -44,3 +44,6 @@ next-env.d.ts
 /data/
 # Allow JSON data files in lib/data folder (for build-time imports)
 !lib/data/*.json
+
+# regenerated at every build (contains the build date)
+/public/data/metadata.json
