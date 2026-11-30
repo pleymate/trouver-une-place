@@ -1,4 +1,3 @@
-import Link from "next/link"
 import stats from "@/lib/data/stats.json"
 
 /**
@@ -105,13 +104,6 @@ export function HomeGuide() {
         </a>
         .{updated ? ` Dernière mise à jour des données : ${updated}.` : ""} La carte montre où se
         trouvent les places, pas si elles sont libres en ce moment.
-      </p>
-      <p className="text-muted-foreground leading-relaxed">
-        Une question sur les horaires du stationnement payant, les zones bleues ou les amendes ?{" "}
-        <Link href="/faq" className="text-primary hover:underline">
-          Consultez la FAQ du stationnement à Paris
-        </Link>
-        .
       </p>
     </section>
   )
