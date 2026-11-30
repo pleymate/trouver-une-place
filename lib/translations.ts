@@ -121,7 +121,7 @@ export const translations = {
       inParis: "à Paris, France",
       poweredBy: "Alimenté par les données ouvertes de Paris",
       copyright: "Trouver une place - Guide et carte de stationnement à Paris",
-      datasetDate: "Données de stationnement mises à jour le",
+      datasetDate: "mis à jour le",
     },
   },
   en: {
@@ -244,7 +244,7 @@ export const translations = {
       inParis: "in Paris, France",
       poweredBy: "Powered by Paris open data",
       copyright: "Trouver une place",
-      datasetDate: "Data updated on",
+      datasetDate: "updated",
     },
   },
   zh: {
@@ -319,7 +319,7 @@ export const translations = {
       inParis: "法国巴黎",
       poweredBy: "由巴黎开放数据提供支持",
       copyright: "Trouver une place",
-      datasetDate: "数据更新于",
+      datasetDate: "更新于",
     },
   },
   ru: {
@@ -394,7 +394,7 @@ export const translations = {
       inParis: "в Париже, Франция",
       poweredBy: "При поддержке открытых данных Парижа",
       copyright: "Trouver une place",
-      datasetDate: "Данные обновлены",
+      datasetDate: "обновлено",
     },
   },
   es: {
@@ -469,7 +469,7 @@ export const translations = {
       inParis: "en París, Francia",
       poweredBy: "Alimentado por datos abiertos de París",
       copyright: "Trouver une place",
-      datasetDate: "Datos actualizados el",
+      datasetDate: "actualizado el",
     },
   },
   pt: {
@@ -544,7 +544,7 @@ export const translations = {
       inParis: "em Paris, França",
       poweredBy: "Alimentado por dados abertos de Paris",
       copyright: "Trouver une place",
-      datasetDate: "Dados atualizados em",
+      datasetDate: "atualizado em",
     },
   },
 } as const

@@ -421,24 +421,26 @@ export function MapContainerComponent() {
                   >
                     FAQ
                   </a>
-                  <a
-                    href="https://opendata.paris.fr"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-foreground transition-colors"
-                  >
-                    {t.footer.poweredBy}
-                  </a>
+                  <span>
+                    <a
+                      href="https://opendata.paris.fr"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:text-foreground transition-colors"
+                    >
+                      {t.footer.poweredBy}
+                    </a>
+                    {datasetDate && (
+                      <>
+                        {' '}({t.footer.datasetDate} {new Date(datasetDate).toLocaleDateString(language === 'zh' ? 'zh-CN' : language === 'ru' ? 'ru-RU' : language === 'es' ? 'es-ES' : language === 'pt' ? 'pt-PT' : language === 'fr' ? 'fr-FR' : 'en-US', {
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric'
+                        })})
+                      </>
+                    )}
+                  </span>
                 </div>
-                {datasetDate && (
-                  <div className="text-xs text-muted-foreground">
-                    {t.footer.datasetDate} {new Date(datasetDate).toLocaleDateString(language === 'zh' ? 'zh-CN' : language === 'ru' ? 'ru-RU' : language === 'es' ? 'es-ES' : language === 'pt' ? 'pt-PT' : language === 'fr' ? 'fr-FR' : 'en-US', {
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric'
-                    })}
-                  </div>
-                )}
               </div>
             </div>
           </CardContent>
