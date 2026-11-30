@@ -5,40 +5,18 @@ import { LanguageProvider } from "@/components/language-provider";
 
 // Fonts are loaded via CSS @import in globals.css to avoid Turbopack issues with @cloudflare/next-on-pages
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://trouveruneplace.com';
+const DEFAULT_TITLE = "Trouver une place de parking à Paris : carte gratuite";
+const DEFAULT_DESCRIPTION = "Carte interactive et gratuite de toutes les places de stationnement à Paris : gratuit, payant, électrique, handicap, livraison et deux-roues. Recherche par adresse.";
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://trouveruneplace.com'),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Trouver une place de parking à Paris - Guide et carte de stationnement | Chercher un parking gratuit",
+    default: DEFAULT_TITLE,
     template: "%s | Trouver une place"
   },
-  description: "Carte interactive pour trouver une place de parking à Paris. Guide du stationnement gratuit, payant, électrique, handicap et livraison. Recherche par adresse.",
-  keywords: [
-    "trouver une place de parking",
-    "place de parking Paris",
-    "stationnement Paris",
-    "carte parking Paris",
-    "guide parking Paris",
-    "chercher parking Paris",
-    "recherche stationnement Paris",
-    "parking gratuit Paris",
-    "parking payant Paris",
-    "stationnement gratuit Paris",
-    "stationnement payant Paris",
-    "carte stationnement Paris",
-    "trouver stationnement",
-    "chercher une place",
-    "place de stationnement",
-    "parking électrique Paris",
-    "stationnement véhicule électrique Paris",
-    "parking handicap Paris",
-    "parking livraison Paris",
-    "stationnement deux-roues Paris",
-    "carte interactive parking",
-    "recherche parking",
-    "disponibilité parking Paris",
-    "où se garer Paris",
-    "trouver un parking"
-  ],
+  description: DEFAULT_DESCRIPTION,
+  applicationName: "Trouver une place",
   authors: [{ name: "Trouver une place" }],
   creator: "Trouver une place",
   publisher: "Trouver une place",
@@ -50,26 +28,24 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "fr_FR",
-    alternateLocale: ["en_US", "zh_CN", "ru_RU", "es_ES", "pt_PT"],
     url: "/",
     siteName: "Trouver une place",
-    title: "Trouver une place de parking à Paris - Guide et carte de stationnement",
-    description: "Carte interactive pour trouver une place de parking à Paris. Guide du stationnement gratuit, payant, électrique, handicap et livraison. Recherche par adresse.",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Trouver une place - Recherche de parking à Paris",
+        alt: "Trouver une place - Carte des places de parking à Paris",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Trouver une place - Trouver un stationnement à Paris",
-    description: "Trouvez des places de parking gratuites et payantes à Paris avec notre carte interactive.",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
     images: ["/og-image.png"],
-    creator: "@trouveruneplace",
   },
   robots: {
     index: true,
@@ -82,26 +58,77 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  alternates: {
-    canonical: "/",
-    languages: {
-      "fr-FR": "/",
-      "en-US": "/",
-      "zh-CN": "/",
-      "ru-RU": "/",
-      "es-ES": "/",
-      "pt-PT": "/",
-    },
-  },
-  category: "Parking",
-  classification: "Parking Finder",
+  category: "travel",
   other: {
-    "geo.region": "FR-IDF",
+    "geo.region": "FR-75",
     "geo.placename": "Paris",
     "geo.position": "48.8566;2.3522",
     "ICBM": "48.8566, 2.3522",
     "msvalidate.01": "B98AD7E1D07F33A1EC99D90562FED95E",
   },
+};
+
+/**
+ * Site-wide structured data (schema.org), linked together with @id so search
+ * engines understand the site, its publisher and the free web app it offers.
+ */
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      "url": `${SITE_URL}/`,
+      "name": "Trouver une place",
+      "alternateName": "TrouverUnePlace.com",
+      "description": DEFAULT_DESCRIPTION,
+      "inLanguage": "fr-FR",
+      "publisher": { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      "name": "Trouver une place",
+      "url": `${SITE_URL}/`,
+      "logo": `${SITE_URL}/logo.svg`,
+    },
+    {
+      "@type": "WebApplication",
+      "@id": `${SITE_URL}/#app`,
+      "name": "Trouver une place",
+      "url": `${SITE_URL}/`,
+      "description": DEFAULT_DESCRIPTION,
+      "applicationCategory": "TravelApplication",
+      "operatingSystem": "Web",
+      "inLanguage": ["fr", "en", "zh", "ru", "es", "pt"],
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR",
+      },
+      "featureList": [
+        "Carte interactive des places de stationnement à Paris",
+        "Recherche par adresse",
+        "Filtres : gratuit, payant, électrique, handicap, livraison, deux-roues",
+        "Parkings souterrains avec nombre de places et adresse d'entrée",
+      ],
+      "screenshot": `${SITE_URL}/og-image.png`,
+      "browserRequirements": "Nécessite JavaScript.",
+      "areaServed": {
+        "@type": "City",
+        "name": "Paris",
+        "sameAs": "https://fr.wikipedia.org/wiki/Paris",
+      },
+      "publisher": { "@id": `${SITE_URL}/#organization` },
+      "isBasedOn": {
+        "@type": "Dataset",
+        "name": "Stationnement sur voie publique - emplacements",
+        "url": "https://opendata.paris.fr",
+        "creator": { "@type": "Organization", "name": "Ville de Paris" },
+      },
+    },
+  ],
 };
 
 export const viewport: Viewport = {
@@ -122,6 +149,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr" suppressHydrationWarning>
+      <head>
+        {/* Fonts are loaded from Google Fonts in globals.css: open the connections early */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      </head>
       <body
         className="antialiased"
         style={{
@@ -130,58 +162,7 @@ export default function RootLayout({
       >
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "WebApplication",
-              "name": "Trouver une place",
-              "description": "Guide complet pour trouver une place de parking à Paris. Carte interactive de stationnement avec recherche par adresse. Cherchez des places de parking gratuites, payantes, électriques, handicap, livraison et deux-roues. Trouvez rapidement un stationnement près de vous grâce à notre carte de parking Paris.",
-              "url": process.env.NEXT_PUBLIC_SITE_URL || "https://trouveruneplace.com",
-              "applicationCategory": "UtilityApplication",
-              "operatingSystem": "Web",
-              "offers": {
-                "@type": "Offer",
-                "price": "0",
-                "priceCurrency": "EUR"
-              },
-              "aggregateRating": {
-                "@type": "AggregateRating",
-                "ratingValue": "4.5",
-                "ratingCount": "100"
-              },
-              "featureList": [
-                "Carte interactive de stationnement à Paris",
-                "Guide complet pour trouver une place de parking",
-                "Recherche et carte de parking par adresse",
-                "Filtrage par catégorie (gratuit, payant, électrique, handicap, livraison, deux-roues)",
-                "Chercher des places de parking disponibles",
-                "Support multilingue"
-              ],
-              "screenshot": `${process.env.NEXT_PUBLIC_SITE_URL || 'https://trouveruneplace.com'}/og-image.png`,
-              "softwareVersion": "1.0",
-              "releaseNotes": "Recherche interactive de parking pour Paris",
-              "browserRequirements": "Nécessite JavaScript. Nécessite HTML5.",
-              "softwareHelp": {
-                "@type": "CreativeWork",
-                "text": "Guide pour trouver une place de parking à Paris : utilisez la carte interactive de stationnement, cherchez par adresse, et filtrez par catégorie (gratuit, payant, électrique, handicap, livraison, deux-roues) pour trouver rapidement un parking près de vous."
-              },
-              "areaServed": {
-                "@type": "City",
-                "name": "Paris",
-                "sameAs": "https://en.wikipedia.org/wiki/Paris"
-              },
-              "provider": {
-                "@type": "Organization",
-                "name": "Trouver une place",
-                "url": process.env.NEXT_PUBLIC_SITE_URL || "https://trouveruneplace.com"
-              },
-              "dataCatalog": {
-                "@type": "DataCatalog",
-                "name": "Paris Open Data",
-                "url": "https://opendata.paris.fr"
-              }
-            }),
-          }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
         <ThemeProvider
           attribute="class"

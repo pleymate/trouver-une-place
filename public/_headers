@@ -1,0 +1,4 @@
+# Cloudflare Pages headers
+# Parking datasets only change when the site is rebuilt: let browsers and the CDN cache them.
+/data/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

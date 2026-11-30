@@ -1,0 +1,19 @@
+{
+  "dataDate": "2025-11-14",
+  "streetLocations": 64909,
+  "streetPlaces": 356911,
+  "structures": 126,
+  "structurePlaces": 61351,
+  "placesByRegime": {
+    "2 ROUES": 177371,
+    "PAYANT MIXTE": 107674,
+    "LOCATION": 33488,
+    "LIVRAISON": 10015,
+    "AUTRE REGIME": 8740,
+    "PAYANT ROTATIF": 8282,
+    "GIG/GIC": 4971,
+    "GRATUIT": 4023,
+    "ELECTRIQUE": 1965,
+    "AUTOCAR": 382
+  }
+}

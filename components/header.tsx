@@ -126,11 +126,11 @@ export function Header() {
               role="img"
               aria-label="Logo"
             />
-            <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-5xl font-extrabold tracking-tight truncate">
+            <p className="text-xl sm:text-2xl md:text-3xl lg:text-5xl font-extrabold tracking-tight truncate">
               <span className="bg-gradient-to-r from-primary via-primary/90 to-primary/70 bg-clip-text text-transparent">
                 {t.header.title} <span className="text-sm md:text-xl lg:text-l">{t.header.subtitle}</span>
               </span>
-            </h1>
+            </p>
           </Link>
           <div className="h-8 w-8 md:h-10 md:w-10 flex-shrink-0" />
         </div>
@@ -157,11 +157,11 @@ export function Header() {
             role="img"
             aria-label="Logo"
           />
-          <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-5xl font-extrabold tracking-tight truncate">
+          <p className="text-xl sm:text-2xl md:text-3xl lg:text-5xl font-extrabold tracking-tight truncate">
             <span className="bg-gradient-to-r from-primary via-primary/90 to-primary/70 bg-clip-text text-transparent">
               {t.header.title} <span className="text-sm md:text-xl lg:text-l">{t.header.subtitle}</span>
             </span>
-          </h1>
+          </p>
         </Link>
         <div className="flex items-center gap-2">
           <LanguageSelector />
