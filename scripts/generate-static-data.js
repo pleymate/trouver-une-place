@@ -130,6 +130,20 @@ function main() {
     process.exit(1);
   }
 
+  // Electric vehicle charging stations (optional layer, written by scripts/update-data.js)
+  const chargingPath = path.join(LIB_DATA_DIR, 'bornes-recharge.json');
+  if (fs.existsSync(chargingPath)) {
+    console.log('Processing charging stations data...');
+    const data = JSON.parse(fs.readFileSync(chargingPath, 'utf8'));
+    const outPath = path.join(PUBLIC_DATA_DIR, 'charging-stations.json');
+    fs.writeFileSync(outPath, JSON.stringify(data), 'utf8');
+    console.log(`  Size: ${(fs.statSync(outPath).size / 1024).toFixed(0)} KB`);
+    console.log(`  Features: ${data.features?.length || 0}`);
+    console.log(`  Saved to: ${outPath}\n`);
+  } else {
+    console.warn(`Warning: ${chargingPath} not found, the charging stations layer will be empty\n`);
+  }
+
   // Generate metadata file with build date
   const metadataPath = path.join(PUBLIC_DATA_DIR, 'metadata.json');
   // Use the date the Paris Open Data datasets were last updated (written by
