@@ -132,8 +132,14 @@ function main() {
 
   // Generate metadata file with build date
   const metadataPath = path.join(PUBLIC_DATA_DIR, 'metadata.json');
+  // Use the date the Paris Open Data datasets were last updated (written by
+  // scripts/update-data.js), falling back to the build date.
+  const sourceMetadataPath = path.join(LIB_DATA_DIR, 'source-metadata.json');
+  const sourceMetadata = fs.existsSync(sourceMetadataPath)
+    ? JSON.parse(fs.readFileSync(sourceMetadataPath, 'utf8'))
+    : {};
   const metadata = {
-    date: new Date().toISOString().split('T')[0],
+    date: sourceMetadata.date || new Date().toISOString().split('T')[0],
     buildDate: new Date().toISOString(),
   };
   fs.writeFileSync(metadataPath, JSON.stringify(metadata, null, 2), 'utf8');
