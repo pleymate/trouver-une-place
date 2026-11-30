@@ -5,3 +5,6 @@
 # Redirect old Cloudflare Pages domain to new custom domain
 https://trouver-une-place.pages.dev/* https://trouveruneplace.com/:splat 301
 
+
+# The FAQ page was removed
+/faq / 301

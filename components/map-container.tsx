@@ -5,9 +5,8 @@ import dynamic from "next/dynamic"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { AddressSearch } from "@/components/address-search"
-import { FaCar, FaMotorcycle, FaTruck, FaBatteryFull, FaWheelchair, FaCreditCard, FaHeart, FaQuestionCircle } from "react-icons/fa"
+import { FaCar, FaMotorcycle, FaTruck, FaBatteryFull, FaWheelchair, FaCreditCard, FaHeart } from "react-icons/fa"
 import { HelpCircle, Menu, X, AlertTriangle } from "lucide-react"
-import Link from "next/link"
 import type { ParkingStatistics } from "@/components/map-mapbox"
 import { useLanguage } from "@/components/language-provider"
 import { translations } from "@/lib/translations"
@@ -249,9 +248,6 @@ export function MapContainerComponent() {
               </div>
             )}
             <div className="space-y-4 flex-1">
-              <div className="text-sm text-muted-foreground leading-relaxed pb-2 border-b border-border">
-                {t.map.description}
-              </div>
               <div className="p-3 bg-card border border-border rounded-lg">
                 <p className="text-xs text-muted-foreground leading-relaxed flex items-start gap-2">
                   <AlertTriangle className="h-4 w-4 text-yellow-500 flex-shrink-0 mt-0.5" />
@@ -386,15 +382,6 @@ export function MapContainerComponent() {
                     >
                       {showMoreStats ? t.map.less : t.map.more}
                     </Button>
-                    <Link href="/faq" className="w-full">
-                      <Button
-                        variant="outline"
-                        className="w-full mt-2 gap-2"
-                      >
-                        <FaQuestionCircle className="h-4 w-4" />
-                        {t.map.faqButton}
-                      </Button>
-                    </Link>
                   </div>
                 </div>
               )}
@@ -415,12 +402,6 @@ export function MapContainerComponent() {
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-4 text-xs">
                   <p>© {new Date().getFullYear()} {t.footer.copyright}</p>
-                  <a
-                    href="/faq"
-                    className="hover:text-foreground transition-colors"
-                  >
-                    FAQ
-                  </a>
                   <span>
                     <a
                       href="https://opendata.paris.fr"

@@ -41,7 +41,7 @@ export const translations = {
       },
       faqButton: "Questions fréquentes",
       importantLabel: "Important",
-      mapDisclaimer: "Cette carte montre le nombre de places de parking dans chaque zone, pas leur disponibilité en temps réel. Les places peuvent être occupées même si elles apparaissent sur la carte.",
+      mapDisclaimer: "Cette carte montre le nombre de places de parking dans chaque zone, pas leur disponibilité en temps réel.",
     },
     faq: {
       title: "Questions fréquentes",
@@ -164,7 +164,7 @@ export const translations = {
       },
       faqButton: "Frequently Asked Questions",
       importantLabel: "Important",
-      mapDisclaimer: "This map shows the number of parking spaces in each area, not their real-time availability. Spaces may be occupied even if they appear on the map.",
+      mapDisclaimer: "This map shows the number of parking spaces in each area, not their real-time availability.",
     },
     faq: {
       title: "Frequently Asked Questions",
@@ -287,7 +287,7 @@ export const translations = {
       },
       faqButton: "常见问题",
       importantLabel: "重要",
-      mapDisclaimer: "此地图显示每个区域的停车位数量，而非实时可用性。即使在地图上显示，停车位也可能被占用。",
+      mapDisclaimer: "此地图显示每个区域的停车位数量，而非实时可用性。",
     },
     faq: {
       title: "常见问题",
@@ -362,7 +362,7 @@ export const translations = {
       },
       faqButton: "Часто задаваемые вопросы",
       importantLabel: "Важно",
-      mapDisclaimer: "Эта карта показывает количество парковочных мест в каждом районе, а не их доступность в реальном времени. Места могут быть заняты, даже если они отображаются на карте.",
+      mapDisclaimer: "Эта карта показывает количество парковочных мест в каждом районе, а не их доступность в реальном времени.",
     },
     faq: {
       title: "Часто задаваемые вопросы",
@@ -437,7 +437,7 @@ export const translations = {
       },
       faqButton: "Preguntas frecuentes",
       importantLabel: "Importante",
-      mapDisclaimer: "Este mapa muestra el número de plazas de aparcamiento en cada zona, no su disponibilidad en tiempo real. Las plazas pueden estar ocupadas incluso si aparecen en el mapa.",
+      mapDisclaimer: "Este mapa muestra el número de plazas de aparcamiento en cada zona, no su disponibilidad en tiempo real.",
     },
     faq: {
       title: "Preguntas frecuentes",
@@ -512,7 +512,7 @@ export const translations = {
       },
       faqButton: "Perguntas frequentes",
       importantLabel: "Importante",
-      mapDisclaimer: "Este mapa mostra o número de vagas de estacionamento em cada área, não sua disponibilidade em tempo real. As vagas podem estar ocupadas mesmo que apareçam no mapa.",
+      mapDisclaimer: "Este mapa mostra o número de vagas de estacionamento em cada área, não sua disponibilidade em tempo real.",
     },
     faq: {
       title: "Perguntas frequentes",
