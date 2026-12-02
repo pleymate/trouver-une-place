@@ -130,8 +130,12 @@ const structuredData = {
       "isBasedOn": {
         "@type": "Dataset",
         "name": "Stationnement sur voie publique - emplacements",
-        "url": "https://opendata.paris.fr",
-        "creator": { "@type": "Organization", "name": "Ville de Paris" },
+        // description and license are required/recommended by Google for Dataset rich results
+        "description": "Emplacements de stationnement sur la voie publique à Paris (places payantes, gratuites, livraisons, personnes handicapées, deux-roues, véhicules électriques), publiés par la Ville de Paris sur son portail Open Data.",
+        "url": "https://opendata.paris.fr/explore/dataset/stationnement-voie-publique-emplacements/",
+        "license": "https://opendatacommons.org/licenses/odbl/1-0/",
+        "isAccessibleForFree": true,
+        "creator": { "@type": "Organization", "name": "Ville de Paris", "url": "https://www.paris.fr" },
       },
     },
   ],
